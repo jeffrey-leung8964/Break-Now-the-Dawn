@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>黎明來到 · Break Now the Dawn</title>
+<meta name="description" content="黎明來到 · Break Now the Dawn — in memory of Hong Kong, 2019">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0e12'/%3E%3Cpath d='M16 6l10 10-10 10L6 16z' fill='%23f2c230'/%3E%3C/svg%3E">
+<!--
+  黎明來到
+  所有檔案都在這個資料夾裡（js/、data/、css/、fonts/），執行期間不連接任何其他網站；紀錄只存在瀏覽器的 localStorage。
+  街道與建築輪廓：© OpenStreetMap contributors（ODbL），經 OpenFreeMap／© OpenMapTiles 圖磚查閱整理。
+  three.js r160：MIT。旗上的毛筆字：Yuji Syuku 的子集（八個字），© 2021 The Yuji Project Authors，SIL Open Font License 1.1。
+  授權全文見 licenses/。
+-->
+<style>
+/* 載入畫面：要在樣式表和程式下載完成之前顯示，所以直接寫在這裡。版面與主選單的標題對齊，載入完成後主選單在原位出現。 */
+html,body{height:100%;margin:0;background:#0b0e12}
+#ld{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;padding:3vh 16px 30px;background:#0b0e12;color:#ece9e1;transition:opacity .25s;
+  font-family:"Chakra Petch","SF Mono",ui-monospace,Menlo,Consolas,"PingFang HK","Noto Sans HK","Noto Sans CJK HK","Microsoft JhengHei",monospace,sans-serif}
+#ld.out{opacity:0;pointer-events:none}
+#ld .lw{width:100%;max-width:1060px}
+#ld .lh{margin-top:3vh;font-size:clamp(30px,5.4vw,62px);font-weight:700;letter-spacing:.12em;line-height:1.1}
+#ld .lh small{display:block;margin-bottom:8px;font-size:14px;font-weight:400;letter-spacing:.3em;color:#f2c230}
+#ld .lh em{display:block;margin-top:10px;font-size:14px;font-style:normal;font-weight:600;letter-spacing:.42em;text-transform:uppercase}
+#ld .ls{margin:10px 0 22px;font-size:13px;line-height:1.6;color:#9aa3ab}
+#ld .lb{width:min(420px,100%);height:6px;background:rgba(255,255,255,.14);overflow:hidden}
+#ld .lb i{display:block;width:0;height:100%;background:#f2c230;transition:width .15s}
+#ld .lt{margin-top:10px;font-size:13px;letter-spacing:.06em;color:#9aa3ab}
+#ld.err .lb i{background:#ff5a4d}#ld.err .lt{color:#ff5a4d;letter-spacing:0;line-height:1.7}
+</style>
+</head>
+<body>
+<div id="ld"><div class="lw">
+  <div class="lh"><small>光復香港　時代革命</small>黎明來到<em>Break Now the Dawn</em></div>
+  <p class="ls">in memory of Hong Kong, 2019</p>
+  <div class="lb"><i id="ldBar"></i></div>
+  <p class="lt" id="ldTxt">載入中… LOADING</p>
+  <noscript><p class="lt">這個遊戲需要開啟 JavaScript。 This game needs JavaScript.</p></noscript>
+</div></div>
+<canvas id="c" tabindex="0"></canvas>
+<div id="hud" class="hide">
+  <div id="lens"></div><div id="vig"></div><div id="gasv"></div><div id="flash"></div><div id="fps" class="hide"></div>
+  <div id="top"><div class="sc pol"><b id="scPol">0</b><i id="lbPol"></i></div><div id="objBox"><div id="objT"></div><div id="capBar"><i id="capFill"></i></div><div id="opObj" style="display:none"></div><div id="clock"></div></div><div class="sc prot"><b id="scProt">0</b><i id="lbProt"></i></div></div>
+  <div id="feed"></div><div id="log"></div><div id="toast"></div>
+  <div id="xh"><i></i><i></i><i></i><i></i><b></b></div><div id="hm"></div><div id="hitdir"></div>
+  <div id="objMk" class="mk"><span>●</span><em></em></div><div id="objMkA" class="mk op" style="display:none"><span>A</span><em></em></div><div id="objMkB" class="mk op" style="display:none"><span>B</span><em></em></div><div id="gain"><b></b><p></p></div>
+  <div id="prompt"><span id="pTxt" class="hide"></span><div id="pBar"><i></i></div></div>
+  <div id="wheel" class="hide"></div>
+  <div id="bl"><canvas id="mini" width="220" height="220"></canvas><div id="loc"></div></div>
+  <div id="stat"></div><div id="wpn"></div><div id="spd" class="hide"><b></b><i>km/h</i></div>
+  <div id="opCard" class="hide"></div>
+  <div id="dead" class="hide"></div><div id="score" class="hide"></div><div id="bigmap" class="hide"><canvas id="bm"></canvas></div>
+</div>
+<div id="menu"><div class="wrap" id="scr"></div></div>
+<div id="fade"></div>
+<script>
+/* 載入程式：所有檔案同時下載，按下面的次序執行；每完成一個，進度條前進一格。全部完成後才啟動遊戲（boot，在 js/99_boot.js）。
+   改動任何檔案後，請把 VER 改一改（例如 1.0 → 1.1）：瀏覽器和 GitHub Pages 會把舊檔案快取一段時間，換了版本號才保證玩家拿到整套新檔案。
+   LIB 是 three.js 的版本：它佔下載量三分之一以上，而且很少更新，所以另用一個版本號——平時改遊戲不用動它，玩家也就不用重新下載。 */
+(function () {
+  var VER = '1.0', LIB = 'r160';
+  var FILES = [
+    'js/lib/three.min.js',
+    'data/cuhk.js', 'data/polyu.js', 'data/tamar.js', 'data/tst.js', 'data/cwb.js', 'data/harbour.js',
+    'js/00_core.js', 'js/10_world.js', 'js/11_build.js', 'js/12_props.js', 'js/13_models.js', 'js/14_gfx.js', 'js/15_train.js',
+    'js/20_game.js', 'js/22_op.js', 'js/30_ai.js', 'js/40_player.js', 'js/50_hud.js', 'js/52_opui.js', 'js/60_audio.js', 'js/99_boot.js'
+  ];
+  var el = document.getElementById('ld'), bar = document.getElementById('ldBar'), txt = document.getElementById('ldTxt');
+  var total = FILES.length + 1, done = 0, failed = false, up = false, q = '?v=' + VER, ver = function (src) { return src.indexOf('js/lib/') === 0 ? '?v=' + LIB : q; };
+  var testing = location.hash.indexOf('test') >= 0;          // 測試模式（網址加 #test）：不等畫面更新，載入完成即時啟動
+  window.__errs = [];
+  function fail(zh, en) { if (failed || up) return; failed = true; el.className = 'err'; txt.textContent = zh + '　' + en; }
+  window.addEventListener('error', function (e) {
+    if (!e.message) return;                                   // 檔案載入失敗由下面的 onerror 處理
+    window.__errs.push(String(e.message) + ' @' + String(e.filename || '').split('/').pop().split('?')[0] + ':' + e.lineno + ':' + e.colno);
+    fail('程式出錯：' + e.message + '。請重新整理頁面。', 'Something went wrong. Please reload the page.');
+  });
+  function start() {
+    txt.textContent = '準備場景… PREPARING';
+    var mark = function (n) { try { performance.mark(n); } catch (e) {} };      // 量載入時間用：dawn-files＝檔案齊備，dawn-ready＝遊戲啟動完成
+    mark('dawn-files');
+    var go = function () {
+      if (failed) return;
+      boot(); up = true; mark('dawn-ready');
+      if (testing) { el.remove(); return; }
+      requestAnimationFrame(function () { el.className = 'out'; setTimeout(function () { el.remove(); }, 300); });      // 第一幀畫好之後才收起載入畫面
+    };
+    if (testing) go(); else requestAnimationFrame(function () { setTimeout(go, 0); });      // 先讓「準備場景」顯示出來，再做要花幾百毫秒的初始化
+  }
+  function step() { done++; bar.style.width = Math.round(done / total * 100) + '%'; if (done === total && !failed) start(); }
+  function lost(src) { fail('載入失敗：' + src + '。請檢查網絡後重新整理頁面。', 'Failed to load ' + src + '. Check your connection and reload.'); }
+  var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'css/style.css' + q;
+  css.onload = step; css.onerror = function () { lost('css/style.css'); }; document.head.appendChild(css);
+  FILES.forEach(function (src) {
+    var s = document.createElement('script'); s.src = src + ver(src); s.async = false;        // async = false：同時下載，但按加入的次序執行
+    s.onload = step; s.onerror = function () { lost(src); }; document.body.appendChild(s);
+  });
+})();
+</script>
+</body>
+</html>
