@@ -1,0 +1,33 @@
+/* 20XX《美軍來了我帶路》的樣式：陣營的顏色、縮圖、戰果、戰場上的顯示。其餘沿用 style.css */
+.btn small{margin-left:6px;font-size:.82em;font-weight:400;color:var(--dim)}.btn.go small{color:rgba(11,14,18,.72)}
+.usmc{--c:#9dbb6a}.resistance{--c:var(--prot)}.hkpf{--c:var(--pol)}
+/* 圖鑑和重新部署畫面的縮圖 */
+.x .ci i{background-image:var(--artx,url(../img/codex20xx.webp))}.x .ci .lg{font-size:.9em;letter-spacing:0;white-space:normal}.xi{display:block;aspect-ratio:40/21;background:var(--artx,url(../img/codex20xx.webp)) 0 0 no-repeat}
+/* ---------- 戰果 ---------- */
+.xr .rr{margin-top:3vh}.xr .xk{display:block;margin-top:3vh;color:var(--prot);letter-spacing:.14em;font-size:12px}.xr h1{margin:2px 0 0;font-size:clamp(30px,4.6vw,54px)}.xr h1.w{color:var(--prot)}.xr h1.l{color:#aeb6bd}
+.xr .xn{margin:2px 0 10px;border:0;padding:0;font-size:19px;letter-spacing:.06em;color:var(--ink)}
+.xw{display:inline-block;padding:3px 10px;font-size:12.5px;font-weight:700;letter-spacing:.06em;background:#11161c;border-left:4px solid var(--c)}.xw.A{--c:var(--prot);color:var(--prot)}.xw.B{--c:var(--pol);color:var(--pol)}
+.xr .e1{max-width:720px;margin:10px 0 14px;font-size:17px;line-height:1.8}.xr .big{margin-top:18px;font-size:13px}.xr .row.xb{margin:14px 0}.xr .xb .btn{font-size:14px;padding:12px 22px}.xr .xb .btn.go{font-size:16px}
+/* ---------- 戰場上 ---------- */
+.x #top{width:max-content}.x #feed{top:98px}.x #feed div{max-width:none}
+@media (max-height:780px){.x #dead p{margin:4px 0 10px}.x #dead .cnt{font-size:40px;margin-bottom:6px}}
+@media (max-height:680px){.x #dead h2{font-size:22px}.x #dead p{margin:3px 0 8px}.x #dead .cnt{margin-bottom:4px;font-size:34px}.x .dtip{margin-top:6px}.x .dtip li:nth-child(n+4){display:none}.x .ci .lx{font-size:.82em;line-height:1.05}}
+.xf{margin:1px 0 4px;font-size:11.5px;color:color-mix(in srgb,var(--c) 45%,#fff);text-shadow:0 1px 2px #000,0 0 4px rgba(0,0,0,.7)}
+.xbl{margin:0 0 4px;padding:3px 8px;background:rgba(24,56,132,.86);border-left:3px solid #6fa4ff;font-size:12px;color:#dce9ff}
+.xdr{display:grid;grid-template-columns:repeat(var(--m),minmax(0,1fr));width:min(calc(var(--m)*225px),94vw);gap:8px}.xdr .btn{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:9px 10px;font-size:13px;line-height:1.3;text-align:center;white-space:normal}.xdr .xi{width:min(120px,15vh)}.xdr small{font-size:11px}
+.oo.xlk{white-space:nowrap;font-size:12.5px;color:#ffe9c0}
+.xb #toast{top:206px}
+/* 瞄準鏡的準星：紅點；全息瞄準鏡外面多一個圈 */
+#xrt{display:none;position:absolute;left:50%;top:50%;width:0;height:0;opacity:0}.x #xrt{display:block}#xrt i,#xrt b{position:absolute;box-sizing:border-box;border-radius:50%;transform:translate(-50%,-50%)}#xrt i{width:max(5px,.62vh);height:max(5px,.62vh);background:#ff3a22;box-shadow:0 0 .7vh #ff3a22}#xrt b{display:none;width:4.4vh;height:4.4vh;border:max(1.5px,.2vh) solid #ff3a22;box-shadow:0 0 .5vh rgba(255,58,34,.75),inset 0 0 .5vh rgba(255,58,34,.75)}#xrt.holo b{display:block}#xrt.holo i{width:max(3px,.4vh);height:max(3px,.4vh)}
+/* 坦克、裝甲車和狙擊步槍（gun）的瞄準鏡：大小按畫面的高度計，闊窄畫面都一樣 */
+#xgs{display:none;position:absolute;inset:0;overflow:hidden}#xgs i,#xgs svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}#xgs i{width:92vh;height:92vh;border-radius:50%;box-shadow:0 0 0 200vmax #050607,inset 0 0 7vh 1.4vh rgba(0,0,0,.9)}#xgs.flat i{width:138vh;height:84vh;border-radius:6vh;box-shadow:0 0 0 200vmax #050607,inset 0 0 9vh 1vh rgba(0,0,0,.75);background:rgba(120,190,130,.07)}
+#xgs svg{width:100vh;height:100vh;overflow:visible}#xgs path{fill:none;stroke:#0a0e0b;stroke-linecap:square}#xgs .h{stroke:rgba(236,244,230,.5)}#xgs.flat path{stroke:#d6f7cf}#xgs.flat .h{stroke:rgba(6,14,8,.6)}
+#xgs text{fill:#0a0e0b;stroke:rgba(236,244,230,.55);stroke-width:5px;paint-order:stroke;font:700 26px/1 monospace}#xgs .r{text-anchor:end}#xgs .rng{text-anchor:middle;fill:#ffd98a;stroke:rgba(0,0,0,.75);font-size:34px}#xgs.flat .rng{fill:#d6f7cf}
+#xgs circle{fill:none;stroke:#ffb02e;stroke-width:4}#xgs .lay.on{stroke:#8fe07a}#xgs .arc{stroke-width:7}#xgs .arc.hot{stroke:#ff4a2e}#xgs .arc.no{display:none}
+#xgs.gun i{width:96vh;height:96vh;box-shadow:0 0 0 200vmax #050607,inset 0 0 9vh 2.2vh rgba(0,0,0,.94)}#xgs .dt{stroke-linecap:round}#xgs.gun .lay{display:none}#xgs text.s{font-size:22px}
+.xg #xh,.xg #prompt{display:none!important}
+#xbs{position:absolute;left:50%;top:104px;transform:translateX(-50%);width:min(620px,54vw);display:none;text-shadow:0 1px 3px rgba(0,0,0,.9)}
+#xbb{display:flex;gap:16px}#xbb div{flex:1;display:grid;grid-template-columns:1fr auto;align-items:baseline;padding:5px 9px 7px;background:rgba(12,15,19,.72)}#xbb b{font-size:14px;letter-spacing:.08em;color:#ffe9c0}#xbb span{font-size:12px;color:#d9d3c4;font-variant-numeric:tabular-nums}#xbb i{grid-column:1/3;height:7px;margin-top:4px;background:rgba(255,255,255,.16)}#xbb u{display:block;height:100%;background:linear-gradient(90deg,#b3281c,#f0683a)}#xbb div+div u{background:linear-gradient(90deg,#d98a12,#ffd24a)}#xbb .dn{opacity:.6}#xbb .dn span{color:var(--good,#8fd07a)}
+#xbc{display:flex;align-items:center;justify-content:center;gap:14px;width:max-content;max-width:86vw;margin:9px auto 0;padding:7px 16px;background:rgba(150,28,16,.86);border:1px solid #ffd24a;visibility:hidden}#xbc b{font-size:19px;letter-spacing:.08em;color:#fff}#xbc span{font-size:15px;color:#ffeab8}#xbc em{min-width:34px;font-style:normal;font-weight:700;font-size:19px;color:#ffd24a;font-variant-numeric:tabular-nums}
+.xv #top,.xv #wpn,.xv #gain,.xv #xh,.xv #feed,.xv .mk,.xv #stat .bar{display:none!important}
+.xcap{display:inline-block;max-width:86vw;white-space:normal;font-size:clamp(20px,2.6vw,34px);letter-spacing:.1em;line-height:1.6;text-shadow:0 2px 12px rgba(0,0,0,.8)}

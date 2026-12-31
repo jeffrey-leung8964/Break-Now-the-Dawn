@@ -1,0 +1,228 @@
+/* ==========================================================================
+   20XX 十六張地圖：用哪一帶的街道、據點、雙方的起點、車輛、天色和擺設。全部可玩的地方都在戶外
+   ========================================================================== */
+/* 天色。每張圖列出幾種，隨着防區推進由一種慢慢過渡到下一種（XM 的 sky） */
+Object.assign(MOOD, {
+  x01a: { top: 0x0a1128, hor: 0x39405e, fog: 0x2a3148, fogN: 60, fogF: 620, sun: 0xb8c4f0, sunI: 0.26, hS: 0x8292c4, hG: 0x474a5c, hI: 0.52, dir: [0.8, 0.34, -0.2], basic: 0.54, sunK: 0 },
+  x01b: { top: 0x24386c, hor: 0xc48468, fog: 0x7e6f78, fogN: 80, fogF: 820, sun: 0xffb68c, sunI: 0.5, hS: 0x9eaed8, hG: 0x625a5c, hI: 0.58, dir: [0.82, 0.24, -0.2], basic: 0.72 },
+  x01c: { top: 0x5f90cc, hor: 0xffd6a4, fog: 0xdcc6ae, fogN: 120, fogF: 1100, sun: 0xffe0b4, sunI: 0.9, hS: 0xd2dff0, hG: 0x8a7e6c, hI: 0.62, dir: [0.8, 0.34, -0.22], basic: 0.97 },
+  x02a: { top: 0x0a1122, hor: 0x2f3c56, fog: 0x232e42, fogN: 24, fogF: 330, sun: 0xb8c8f0, sunI: 0.2, hS: 0x7388b4, hG: 0x3e4656, hI: 0.56, dir: [0.3, 0.7, 0.4], basic: 0.52, sunK: 0 },
+  x02b: { top: 0x0f1830, hor: 0x3f5072, fog: 0x2f3d56, fogN: 50, fogF: 560, sun: 0xc0ccf4, sunI: 0.26, hS: 0x8094c0, hG: 0x454c5c, hI: 0.58, dir: [0.3, 0.7, 0.4], basic: 0.56, sunK: 0.2 },
+  x03a: { top: 0x56708f, hor: 0xc9c3b6, fog: 0xa9adae, fogN: 70, fogF: 620, sun: 0xffe2bc, sunI: 0.45, hS: 0xc2cedb, hG: 0x7c7a74, hI: 0.72, dir: [0.75, 0.3, -0.3], basic: 0.9, sunK: 0.3 },
+  x03b: { top: 0x6f9cc8, hor: 0xf0dcb8, fog: 0xd6cdbb, fogN: 110, fogF: 860, sun: 0xffecc8, sunI: 0.8, hS: 0xd8e3ee, hG: 0x8a857a, hI: 0.68, dir: [0.7, 0.46, -0.3], basic: 1 },
+  x04a: { top: 0x0d1732, hor: 0x47506e, fog: 0x303a54, fogN: 60, fogF: 640, sun: 0xbcc8f2, sunI: 0.28, hS: 0x8696c6, hG: 0x494d5e, hI: 0.55, dir: [0.8, 0.3, -0.24], basic: 0.56, sunK: 0 },
+  x04b: { top: 0x2c447c, hor: 0xd68e6c, fog: 0x8c7a80, fogN: 90, fogF: 880, sun: 0xffb88c, sunI: 0.55, hS: 0xa4b4dc, hG: 0x665e60, hI: 0.6, dir: [0.82, 0.22, -0.24], basic: 0.76 },
+  x04c: { top: 0x5a94d6, hor: 0xffdcb0, fog: 0xdccdb8, fogN: 140, fogF: 1300, sun: 0xffe6be, sunI: 0.95, hS: 0xd6e2f2, hG: 0x8a8070, hI: 0.64, dir: [0.8, 0.36, -0.26], basic: 1 },
+  x05a: { top: 0x16213f, hor: 0x5f6488, fog: 0x464c68, fogN: 55, fogF: 480, sun: 0xc8ccf0, sunI: 0.34, hS: 0x8f9ecb, hG: 0x4e4e62, hI: 0.62, dir: [0.72, 0.18, -0.4], basic: 0.62, sunK: 0.3 },
+  x05b: { top: 0x36538c, hor: 0xe09a78, fog: 0x94828c, fogN: 75, fogF: 640, sun: 0xffc09a, sunI: 0.55, hS: 0xaab8dc, hG: 0x6c6066, hI: 0.62, dir: [0.74, 0.2, -0.38], basic: 0.78 },
+  x05c: { top: 0x64a0dc, hor: 0xffdcae, fog: 0xe2ccb0, fogN: 120, fogF: 900, sun: 0xffe2b6, sunI: 0.95, hS: 0xd6e2f2, hG: 0x8c8070, hI: 0.62, dir: [0.74, 0.32, -0.36], basic: 1 },
+  x06a: { top: 0x3a5488, hor: 0xffa868, fog: 0xc29478, fogN: 85, fogF: 680, sun: 0xffb070, sunI: 0.8, hS: 0xaebbd8, hG: 0x74624f, hI: 0.52, dir: [-0.78, 0.22, 0.28], basic: 0.84 },
+  x06b: { top: 0x1f2c52, hor: 0xb0645a, fog: 0x6c5a68, fogN: 65, fogF: 540, sun: 0xffa080, sunI: 0.42, hS: 0x94a4cc, hG: 0x585060, hI: 0.56, dir: [-0.78, 0.14, 0.28], basic: 0.66 },
+  x07a: { top: 0x0a0f22, hor: 0x3a3650, fog: 0x272639, fogN: 40, fogF: 400, sun: 0xb8c0ea, sunI: 0.3, hS: 0x7f8cc0, hG: 0x454458, hI: 0.62, dir: [0.34, 0.66, 0.5], basic: 0.56 },
+  x07b: { top: 0x0d1430, hor: 0x4a4a6c, fog: 0x34354c, fogN: 48, fogF: 460, sun: 0xc0c8f0, sunI: 0.33, hS: 0x8a98cc, hG: 0x4a4a60, hI: 0.64, dir: [0.34, 0.66, 0.5], basic: 0.6 },
+  x08a: { top: 0x9aa8b2, hor: 0xc6cbc9, fog: 0xbcc3c3, fogN: 8, fogF: 170, sun: 0xfff0d8, sunI: 0.3, hS: 0xd8dfe4, hG: 0x8f918c, hI: 0.86, dir: [0.7, 0.4, -0.3], basic: 0.95, sunK: 0.1 },
+  x08b: { top: 0x86a4bd, hor: 0xe4dcc8, fog: 0xccd0cb, fogN: 30, fogF: 380, sun: 0xffecc8, sunI: 0.55, hS: 0xd8e2ea, hG: 0x8f8d84, hI: 0.78, dir: [0.7, 0.42, -0.3], basic: 0.98, sunK: 0.5 },
+  x08c: { top: 0x5a9ad8, hor: 0xf2e6cc, fog: 0xdedccf, fogN: 130, fogF: 1100, sun: 0xfff0cc, sunI: 0.95, hS: 0xdbe8f4, hG: 0x8f8a78, hI: 0.64, dir: [0.68, 0.5, -0.3], basic: 1 },
+  x09a: { top: 0x2a3a66, hor: 0xc9876a, fog: 0x86706f, fogN: 70, fogF: 560, sun: 0xffb088, sunI: 0.5, hS: 0x9eaccf, hG: 0x5e5458, hI: 0.56, dir: [-0.8, 0.18, 0.3], basic: 0.74 },
+  x09b: { top: 0x141c38, hor: 0x5b6890, fog: 0x46506e, fogN: 58, fogF: 520, sun: 0xc8d2ff, sunI: 0.38, hS: 0x93a6d4, hG: 0x4c5164, hI: 0.66, dir: [0.34, 0.62, 0.5], basic: 0.62 },
+  x10a: { top: 0x131d3c, hor: 0x565d80, fog: 0x3f4660, fogN: 60, fogF: 620, sun: 0xc4ccf2, sunI: 0.32, hS: 0x8c9cca, hG: 0x4c4e62, hI: 0.6, dir: [0.8, 0.2, -0.3], basic: 0.6, sunK: 0.2 },
+  x10b: { top: 0x33528e, hor: 0xe6987a, fog: 0x98848c, fogN: 90, fogF: 820, sun: 0xffbe98, sunI: 0.58, hS: 0xaabade, hG: 0x6a6066, hI: 0.62, dir: [0.82, 0.22, -0.3], basic: 0.8 },
+  x10c: { top: 0x5c9ade, hor: 0xffe0b6, fog: 0xe2d2ba, fogN: 140, fogF: 1200, sun: 0xffe8c2, sunI: 1.0, hS: 0xd8e4f4, hG: 0x8c8272, hI: 0.64, dir: [0.8, 0.36, -0.3], basic: 1 },
+  x11a: { top: 0x5a96d6, hor: 0xe9e6d6, fog: 0xdcdcd0, fogN: 130, fogF: 950, sun: 0xfff2d2, sunI: 1.0, hS: 0xdbe8f4, hG: 0x8f8a78, hI: 0.64, dir: [-0.5, 0.66, 0.42], basic: 1 },
+  x11b: { top: 0x5288c4, hor: 0xf6dcae, fog: 0xe0cfb0, fogN: 120, fogF: 860, sun: 0xffe0a8, sunI: 0.95, hS: 0xd4def0, hG: 0x8c8068, hI: 0.6, dir: [-0.66, 0.44, 0.36], basic: 0.98 },
+  x12a: { top: 0x0b1330, hor: 0x4a4a6e, fog: 0x34374f, fogN: 60, fogF: 640, sun: 0xb9c6f2, sunI: 0.32, hS: 0x8594c8, hG: 0x4a4c60, hI: 0.62, dir: [-0.5, 0.6, 0.4], basic: 0.58, sunK: 0.2 },
+  x12b: { top: 0x070c1e, hor: 0x2f3350, fog: 0x232739, fogN: 50, fogF: 520, sun: 0xb4c0ee, sunI: 0.28, hS: 0x7886ba, hG: 0x41435a, hI: 0.6, dir: [-0.4, 0.66, 0.4], basic: 0.52, sunK: 0 },
+  x13a: { top: 0x44608f, hor: 0xffb46c, fog: 0xd3a27c, fogN: 90, fogF: 700, sun: 0xffb878, sunI: 0.85, hS: 0xb8c4dc, hG: 0x7a6852, hI: 0.52, dir: [-0.86, 0.22, 0.2], basic: 0.86 },
+  x13b: { top: 0x27365f, hor: 0xd9785a, fog: 0x94706a, fogN: 70, fogF: 560, sun: 0xff9a6a, sunI: 0.5, hS: 0x9cabd0, hG: 0x625466, hI: 0.54, dir: [-0.86, 0.14, 0.2], basic: 0.7 },
+  x14a: { top: 0x3f62a4, hor: 0xffbc7c, fog: 0xd8b494, fogN: 150, fogF: 1300, sun: 0xffc088, sunI: 0.92, hS: 0xbccae4, hG: 0x7e6e58, hI: 0.56, dir: [-0.84, 0.22, 0.3], basic: 0.9 },
+  x14b: { top: 0x202e58, hor: 0xd2705a, fog: 0x86646a, fogN: 90, fogF: 900, sun: 0xff9a70, sunI: 0.5, hS: 0x9aaad2, hG: 0x5e5464, hI: 0.58, dir: [-0.84, 0.13, 0.3], basic: 0.7 },
+  x15a: { top: 0x2a3b6a, hor: 0xc98066, fog: 0x7e6a70, fogN: 70, fogF: 600, sun: 0xffa884, sunI: 0.46, hS: 0x9aaad2, hG: 0x5c5460, hI: 0.58, dir: [-0.8, 0.16, 0.3], basic: 0.72 },
+  x15b: { top: 0x0c1430, hor: 0x464d74, fog: 0x32384f, fogN: 52, fogF: 480, sun: 0xc0ccf6, sunI: 0.34, hS: 0x8a9acc, hG: 0x484c60, hI: 0.64, dir: [0.34, 0.66, 0.5], basic: 0.6, sunK: 0.2 },
+  x16a: { top: 0x3f86d8, hor: 0xd6e6ee, fog: 0xccdadd, fogN: 190, fogF: 1500, sun: 0xfffaf0, sunI: 1.12, hS: 0xdceaf6, hG: 0x8c8c6c, hI: 0.66, dir: [0.24, 0.92, 0.3], basic: 1 },
+  x16b: { top: 0x5a92cc, hor: 0xece2cc, fog: 0xdcd6c6, fogN: 130, fogF: 1100, sun: 0xfff2d6, sunI: 1.0, hS: 0xdce6ee, hG: 0x8f8a6e, hI: 0.66, dir: [-0.3, 0.86, 0.34], basic: 1 }
+});
+/* 加在行人天橋旁邊的一條樓梯：闊 w 米，p＝由橋面走到地面的折線 [x, z, 高度, …] */
+const xStair = (w, p) => ({ w, p, r: 0, f: 1, b: 0, g: 1, s: 1, n: -1 });
+/* 每關。from＝用哪一張地圖的街道：原版的地圖，或者 20XX 自己的（XMAPS）；drop＝不用原圖的哪些擺設；o＝據點 [x, z, 半徑, 中, 英, 佔領秒數, 1＝在橋面上]；
+   att 單數位是美軍的起點、雙數位是抵抗組織的；def＝警方的起點；cars＝軍車和警車的車位 [款式, x, z, 角度]；civ＝街上停着的車（見 xCivs），格式一樣，最後可以加車身顏色；size＝[兵力, 攻下一區加多少, 每區限時（秒）, 64 人局的兵力]；st＝進入這一區時，場景換到第幾個階段（XS 的 stage）；hold＝沙盒每個據點要累計佔領多少秒；tdef＝這個據點在沙盒裡，警方由另外的位置出發；bit＝街上那件小物件的位置 [x, z, 朝向, 離地, 大小]；edit＝改動複製出來的那一份街道（不影響原版） */
+/* 禮賓府的座標系：s 沿主樓正面（西面盡頭是 0，向東），o 向前庭那一邊。yard＝整個前庭連主樓的範圍 */
+const xGh = (s, o) => [64 + 0.878 * s - 0.479 * o, 350 + 0.479 * s + 0.878 * o], XGH = { yaw: -Math.atan2(0.479, 0.878), yard: [xGh(-2, -20), xGh(124, -40), xGh(124, 50), xGh(86, 50), xGh(8, 9)],
+  /* 主樓後面的花園（草地和樹）；keep＝不種樹的地方：警方的起點 */
+  lawn: [[84, 316], [123, 301], [157, 298], [193, 298], [202, 326], [217, 366], [217, 394], [202, 430], [184, 450], [160, 455], [148, 452], [71, 332]], keep: [[96, 304, 9], [170, 310, 9], [133, 345, 7]] };
+/* 葵涌碼頭的座標系：a 沿岸邊向南，b 由岸邊向內陸；原點在碼頭的轉角 */
+const xPort = (a, b) => [160 + 0.301 * a + 0.9536 * b, 277 + 0.9536 * a - 0.301 * b], XPYAW = -Math.atan2(0.9536, 0.301);
+const XM = {
+  hk20xx_01: { from: 'x01', place: ['葵涌 · 貨櫃碼頭', 'Kwai Chung · Container Port'], sky: ['x01a', 'x01a', 'x01b', 'x01c'], size: [78, 14, 420, 203], hold: [39, 15, 23, 119, 109, 17], len: '8 至 16',
+    cars: [['m1a2', 279, 491, -180], ['acv', 287, 483, -180], ['humvee', 277, 501, 135], ['t59', 329, 323, -180], ['zsl93', 321, 313, -180], ['water', 333, 311, 135], ['carrier', 333, 333, -45], ['ptruck', 339, 323, 135]],
+    civ: [['taxi', 536.7, 330.4, 17.5], ['mvan', 538.9, 339.7, 17.5], ['minibus', 519, 392, -72.5], ['taxi', 437, 268, -72.5], ['van', 213.8, 374.1, -48], ['van', 209.1, 368.9, -48], ['van', 384.1, 307.3, -128], ['van', 388.4, 301.7, -128], ['van', 496.1, 439.4, -167], ['van', 502.9, 437.8, -167]], props: [{ t: 'x01' }], bit: [...xPort(133.2, 293.6), 0.6, 0.75],
+    S: [{ zh: '海旁', en: 'The quayside', o: [[...xPort(118, 48), 18, '海旁貨場', 'the quayside', 27]], att: [xPort(220, 46), xPort(16, 40)], def: [[321, 323], [333, 393]] },
+        { zh: '北面貨櫃場', en: 'The north yard', o: [[290, 215, 17, '北面貨櫃場', 'the north yard', 18]], att: [[291, 313], [275, 307]], def: [[383, 183], [377, 151]] },
+        { zh: '貨櫃場', en: 'The container yard', st: 1, o: [[...xPort(88, 178), 17, '貨櫃場', 'the container yard', 27]], att: [xPort(86, 80), xPort(144, 82)], def: [[455, 283], [455, 335]] },
+        { zh: '南面貨櫃場', en: 'The south yard', o: [[335, 425, 17, '南面貨櫃場', 'the south yard', 24]], att: [[345, 323], [359, 333]], def: [[443, 471], [437, 487]] },
+        { zh: '倉庫外', en: 'Outside the warehouses', st: 2, o: [[470, 440, 17, '倉庫外', 'outside the warehouses', 24]], att: [[367, 445], [381, 455]], def: [[505, 325], [489, 319]] },
+        { zh: '貨運廣場', en: 'The freight plaza', o: [[...xPort(146, 304), 18, '貨運廣場', 'the freight plaza', 32]], att: [[489, 421], [479, 417]], def: [[565, 399], [559, 409]] }] },
+  hk20xx_02: { from: 'x02', place: ['青衣 · 長輝路', 'Tsing Yi · Cheung Fai Road'], sky: ['x02a', 'x02a', 'x02b'], size: [96, 14, 420, 133], hold: [64, 42, 119, 41, 34], len: '8 至 18',
+    cars: [['m1a2', 63, 139, 0], ['acv', 65, 127, 0], ['humvee', 75, 147, -45], ['t59', 221, 197, -45], ['zsl93', 235, 199, 0], ['water', 217, 185, 135], ['carrier', 253, 195, 0], ['ptruck', 193, 169, 180]],
+    civ: [['mvan', 214, 172, -69], ['car', 265, 314.6, 112, 0x55636c], ['mvan', 388, 322, -64], ['taxi', 329.1, 205.2, 114], ['minibus', 208.2, 159.7, -68], ['taxi', 287.4, 370.4, 113], ['minibus', 419.7, 395.5, -67], ['van', 189.3, 72.1, -158], ['van', 195.8, 69.5, -158], ['van', 235.2, 357.2, -53], ['van', 231, 351.7, -53], ['van', 381.7, 384.8, -334], ['van', 375.4, 387.9, -334]], props: [{ t: 'x02' }], bit: [377, 234.2, 1.1, 1.1],
+    S: [{ zh: '工業區入口', en: 'Into the industrial estate', o: [[165, 85, 16, '長輝路', 'Cheung Fai Road', 27]], att: [[70, 135], [62, 150]], def: [[199, 163], [203, 173]] },
+        { zh: '工業街', en: 'The industrial street', o: [[228, 200, 16, '長達路', 'Cheung Tat Road', 17]], att: [[178, 98], [146, 148]], def: [[247, 287], [257, 283]] },
+        { zh: '長達路南段', en: 'South along Cheung Tat Road', o: [[275, 335, 16, '長達路南段', 'the south end of Cheung Tat Road', 25]], att: [[239, 243], [199, 287]], def: [[331, 399], [325, 407]] },
+        { zh: '長輝路口', en: 'The Cheung Fai Road junction', st: 1, o: [[400, 365, 16, '長輝路口', 'the Cheung Fai Road junction', 25]], att: [[311, 399], [301, 385]], def: [[349, 241], [363, 253]] },
+        { zh: '海旁', en: 'The waterfront', o: [[345, 232, 17, '長輝路海旁', 'the Cheung Fai Road waterfront', 33]], att: [[400, 340], [391, 339]], def: [[262, 196], [292, 120]] }] },
+  hk20xx_03: { from: 'kwaifong', edit(M, B) { M.decks = B.decks.concat([xStair(3.4, [369.4, 101.2, 6.2, 373.6, 102.4, 6.2, 385.2, 105, 0.5, 388.2, 105.9, 0.3])]); }, place: ['葵芳站外', 'Outside Kwai Fong Station'], sky: ['x03a', 'x03a', 'x03b'], size: [111, 14, 420, 310], hold: [41, 96, 47, 73, 74, 35], len: '10 至 21',
+    cars: [['m1a2', 637, 255, -180], ['acv', 637, 239, -90], ['humvee', 649, 245, 135], ['t59', 455, 371, 0], ['zsl93', 445, 381, -45], ['water', 435, 391, 90], ['carrier', 447, 397, -135], ['ptruck', 423, 391, 45]],
+    civ: [['taxi', 544.2, 240.1, 54], ['minibus', 420.9, 409.9, -125], ['taxi', 325.1, 336.9, -75], ['minibus', 478.2, 159.5, -44], ['van', 529.2, 241.5, 56], ['van', 525.2, 247.2, 56], ['van', 336.3, 393.1, 23], ['van', 329.9, 395.9, 23], ['van', 495.9, 195.9, 135], ['van', 500.9, 200.8, 135]], props: [{ t: 'x03' }], bit: [344.1, 87.8, 0.8, 7.3],
+    S: [{ zh: '葵涌警署外', en: 'Outside Kwai Chung Police Station', o: [[519, 266, 14, '葵涌警署外', 'outside Kwai Chung Police Station', 16]], att: [[635, 247], [611, 295]], def: [[447, 373], [465, 375]] },
+        { zh: '葵義路', en: 'Kwai Yi Road', o: [[447, 389, 14, '葵義路', 'Kwai Yi Road', 26]], att: [[503, 287], [539, 319]], def: [[321, 417], [337, 411]] },
+        { zh: '迴旋處', en: 'The roundabout', o: [[318, 420, 14, '葵福路迴旋處', 'the Kwai Fuk Road roundabout', 22]], att: [[435, 407], [423, 455]], def: [[367, 313], [345, 303]] },
+        { zh: '葵仁路', en: 'Kwai Yan Road', o: [[352, 316, 14, '葵仁路', 'Kwai Yan Road', 28]], att: [[325, 411], [309, 405]], def: [[445, 215], [433, 229]] },
+        { zh: '街口', en: 'The street junction', o: [[468, 193, 14, '葵芳站外的街口', 'the junction outside Kwai Fong Station', 28]], att: [[399, 271], [389, 257]], def: [[387, 101], [403, 91]] },
+        { zh: '天橋', en: 'The footbridge', st: 1, o: [[362, 100, 14, '行人天橋', 'the footbridge', 28, 1]], att: [[471, 151], [463, 167]], def: [[303, 115], [295, 131]] }] },
+  hk20xx_04: { camp: 1, from: 'x04', place: ['昂船洲 · 海軍基地', 'Stonecutters Island · Naval Base'], sky: ['x04a', 'x04b', 'x04c'], size: [85, 14, 420, 98], hold: [53, 98, 119, 114, 119, 76, 118], len: '9 至 19',
+    cars: [['m1a2', 117, 615, 0], ['acv', 105, 617, 135], ['humvee', 111, 625, 0], ['t59', 245, 455, -180], ['zsl93', 237, 445, -135], ['water', 243, 467, -180], ['carrier', 247, 445, 135], ['ptruck', 253, 461, 180]],
+    civ: [['ptruck', 134, 474, -23], ['ptruck', 286, 520, -57], ['ptruck', 430, 572, 11], ['ptruck', 596, 536, 11], ['ptruck', 708, 500, -74], ['ptruck', 858, 508, 11], ['ptruck', 928, 446, -80], ['ptruck', 566, 520, -77], ['taxi', 76, 419.8, -146], ['minibus', 251.1, 491, 119], ['taxi', 224.3, 426.2, -66], ['van', 149.5, 528.1, -130], ['van', 154, 522.8, -130], ['van', 484.3, 588.5, 115], ['van', 487.3, 594.9, 115], ['van', 820.2, 527.6, 136], ['van', 825.3, 532.4, 136]], props: [{ t: 'x04' }], bit: [334, 562, 0.3, 0.9, 1.6],
+    S: [{ zh: '碼頭空地', en: 'The dockside', o: [[135, 500, 17, '碼頭空地', 'the dockside', 32]], att: [[110, 610], [75, 585]], def: [[237, 455], [229, 439]] },
+        { zh: '志昂路', en: 'Chi Ngong Road', o: [[240, 455, 17, '志昂路', 'Chi Ngong Road', 32]], att: [[143, 501], [151, 485]], def: [[327, 565], [333, 547]] },
+        { zh: '軍營閘口', en: 'The base gate', st: 1, o: [[330, 580, 16, '軍營閘口', 'the base gate', 34]], att: [[263, 503], [279, 497]], def: [[467, 569], [449, 573]] },
+        { zh: '西碼頭', en: 'The west quay', o: [[482, 562, 17, '西碼頭', 'the west quay', 32]], att: [[387, 585], [391, 567]], def: [[605, 543], [609, 515]] },
+        { zh: '操場', en: 'The parade ground', st: 2, o: [[650, 495, 19, '操場', 'the parade ground', 34]], att: [[569, 551], [559, 531]], def: [[791, 507], [773, 511]] },
+        { zh: '軍港碼頭', en: 'The naval quay', o: [[800, 512, 17, '軍港碼頭', 'the naval quay', 34]], att: [[701, 495], [687, 507]], def: [[905, 433], [923, 443]] },
+        { zh: '指揮大樓', en: 'The headquarters', st: 3, o: [[905, 412, 17, '指揮大樓外', 'outside the headquarters', 36]], att: [[841, 483], [855, 495]], def: [[1015, 365], [1031, 371]] }] },
+  hk20xx_05: { from: 'polyu', drop: ['rope'], edit(M, B) { const st = (a, b, w) => ({ a, b, w, h0: 0, h1: 6, s: 'brick' }); M.stairs = B.stairs.map(s => s.a[0] === 918 ? st([920, 451], [903.6, 447.4], 6) : s).concat([st([646.5, 588.3], [659.5, 597.2], 8), st([699, 673.5], [703.4, 657.2], 9)]); }, place: ['紅磡 · 理工大學', 'Hung Hom · PolyU'], sky: ['x05a', 'x05b', 'x05b', 'x05c'], size: [135, 14, 420, 163], hold: [78, 107, 84, 15, 26, 12], len: '12 至 28', cars: [['m1a2', 423, 587, 45], ['acv', 433, 571, 0], ['humvee', 415, 581, 45], ['t59', 649, 679, -180], ['zsl93', 657, 669, -180], ['water', 649, 691, 135], ['carrier', 655, 659, 90], ['ptruck', 669, 671, 0]],
+    civ: [['taxi', 518, 651.5, -120], ['minibus', 629.8, 696.8, -106], ['taxi', 845, 662.3, 67], ['car', 535.3, 650.2, -119], ['van', 550.9, 636.8, -27], ['van', 544.7, 633.6, -27], ['van', 803.3, 679, -110], ['van', 805.6, 672.4, -110], ['van', 835.1, 606.7, 55]], props: [{ t: 'x05' }], bit: [668.4, 596.2, 0.3, 6.0],
+    S: [{ zh: '漆咸道南', en: 'Chatham Road South', o: [[524, 619, 16, '漆咸道南', 'Chatham Road South', 22]], att: [[430, 583], [422, 575]], def: [[649, 671], [633, 677]] },
+        { zh: '暢運道', en: 'Cheong Wan Road', o: [[656, 676, 16, '暢運道', 'Cheong Wan Road', 22]], att: [[565, 643], [567, 625]], def: [[793, 667], [777, 677]] },
+        { zh: '康莊道', en: 'Hong Chong Road', o: [[811, 646, 16, '康莊道', 'Hong Chong Road', 22]], att: [[717, 675], [731, 687]], def: [[897, 537], [915, 551]] },
+        { zh: '東面庭院', en: 'The east courtyard', o: [[870, 455, 15, '東面庭院', 'the east courtyard', 22]], att: [[942, 575], [934, 452], [950, 380], [828, 292]], def: [[800, 470], [740, 510]] },
+        { zh: '中央平台', en: 'The central podium', o: [[766, 569, 20, '中央平台', 'the central podium', 22]], att: [[790, 706], [622, 572], [942, 575], [735, 690]], def: [[786, 430], [800, 462]] },
+        { zh: '紅磚廣場', en: 'The red-brick square', o: [[668, 616, 15, '紅磚廣場', 'the red-brick square', 28]], att: [[735, 690], [622, 572], [640, 690], [604, 520]], def: [[714, 560], [728, 530]], tdef: [[711, 565], [725, 535]] }] },
+  hk20xx_06: { from: 'polyu', drop: ['rope'], edit(M, B) { M.stairs = []; M.blds = B.blds.filter(b => !(b.p[0] > 860 && b.p[0] < 904 && b.p[1] > 940 && b.p[1] < 958)); }, place: ['紅磡 · 海底隧道口', 'Hung Hom · Cross-Harbour Tunnel'], sky: ['x06a', 'x06a', 'x06b', 'x06b'], size: [116, 14, 420, 160], hold: [80, 83, 10, 15, 36], len: '9 至 22',
+    cars: [['m1a2', 881, 585, -180], ['acv', 875, 575, -180], ['humvee', 887, 577, -90], ['t59', 851, 783, 45], ['zsl93', 863, 785, 90], ['water', 839, 783, 135], ['carrier', 853, 793, -180], ['ptruck', 873, 783, -135]],
+    civ: [['taxi', 870.3, 846, -94], ['car', 874.4, 835, -92, 0x44525c], ['car', 876.4, 872, -97, 0xdad9d2], ['mvan', 878.4, 895, -99], ['taxi', 884.6, 899, -99], ['car', 884.2, 921, -99, 0x7a2f2a], ['car', 857, 850, 80, 0x8a959c], ['taxi', 868.6, 923, 80], ['car', 846.6, 822, 86, 0x39454d], ['mvan', 851.4, 834, 86], ['taxi', 829.4, 846, -77], ['car', 839.4, 878, -77, 0xcfcfca], ['minibus', 825, 696.9, -88], ['taxi', 843.7, 1073.7, 42], ['minibus', 749.2, 1152.9, -136], ['van', 826.6, 661.4, -111], ['van', 829.2, 654.9, -111], ['van', 908.4, 898.3, -267], ['van', 908.7, 905.3, -267], ['van', 840.5, 1016, -84], ['van', 839.7, 1009, -84]], props: [{ t: 'x06' }], bit: [838.5, 902, 1.5708, 1.12],
+    S: [{ zh: '天橋下', en: 'Under the flyover', o: [[852, 676, 17, '暢運道天橋下', 'under the Cheong Wan Road flyover', 22]], att: [[873, 585], [860, 578]], def: [[853, 775], [864, 771]] },
+        { zh: '收費廣場', en: 'The toll plaza', st: 1, o: [[862, 786, 18, '收費廣場', 'the toll plaza', 22]], att: [[863, 689], [852, 686]], def: [[865, 885], [879, 879]] },
+        { zh: '隧道口', en: 'The tunnel mouth', st: 2, o: [[880, 908, 16, '紅隧口', 'the tunnel mouth', 24]], att: [[881, 807], [868, 812]], def: [[861, 999], [851, 995]] },
+        { zh: '梳士巴利道', en: 'Salisbury Road', o: [[834, 1040, 16, '梳士巴利道', 'Salisbury Road', 22]], att: [[849, 949], [860, 951]], def: [[763, 1109], [773, 1113]] },
+        { zh: '尖東海旁', en: 'The Tsim Sha Tsui East waterfront', o: [[752, 1120, 16, '尖東海旁', 'the Tsim Sha Tsui East waterfront', 28]], att: [[823, 1053], [812, 1049]], def: [[675, 1173], [679, 1185]] }] },
+  hk20xx_07: { from: 'cwb', drop: ['bauhinia'], place: ['銅鑼灣 · 維多利亞公園', 'Causeway Bay · Victoria Park'], sky: ['x07a', 'x07a', 'x07b'], size: [90, 14, 420, 96], hold: [94, 119, 63, 119, 119, 31], len: '9 至 21',
+    cars: [['m1a2', 1451, 707, -180], ['acv', 1451, 719, -180], ['humvee', 1431, 711, -180], ['t59', 1697, 609, -180], ['zsl93', 1695, 619, -180], ['water', 1727, 619, 180], ['carrier', 1705, 623, -90], ['ptruck', 1713, 605, 180]],
+    civ: [['taxi', 1792, 604, 0], ['car', 1816, 598, -178, 0x59656e], ['mvan', 1764, 616, -180], ['taxi', 1722, 604, -6], ['minibus', 1540.9, 679.6, 22], ['taxi', 1810.5, 612.5, 2], ['minibus', 2072.7, 497.8, 110], ['taxi', 2076, 546.5, 109], ['van', 1540, 663.8, 22], ['van', 1533.5, 666.4, 22], ['van', 1862.1, 601.3, -10], ['van', 1855.2, 600, -10], ['van', 2067.8, 515, -71], ['van', 2065.5, 508.4, -71]], props: [{ t: 'x07' }], bit: [2147.6, 596.2, 0.4],
+    S: [{ zh: '堅拿道口', en: 'The Canal Road junction', o: [[1566, 665, 16, '堅拿道口', 'the Canal Road junction', 22]], att: [[1455, 700], [1470, 690]], def: [[1689, 609], [1681, 625]] },
+        { zh: '波斯富街口', en: 'The Percival Street junction', o: [[1690, 609, 16, '波斯富街口', 'the Percival Street junction', 22]], att: [[1599, 643], [1607, 661]], def: [[1833, 613], [1823, 599]] },
+        { zh: '商業街', en: 'The shopping street', o: [[1838, 615, 17, '崇光門口的十字路口', 'the SOGO crossing', 24]], att: [[1700, 606], [1742, 690]], def: [[1945, 623], [1937, 587]] },
+        { zh: '百德新街', en: 'Paterson Street', o: [[1958, 558, 16, '百德新街', 'Paterson Street', 22]], att: [[1873, 607], [1875, 587]], def: [[2089, 525], [2071, 525]] },
+        { zh: '維園門外', en: 'Outside Victoria Park', o: [[2090, 522, 17, '維園門外', 'outside Victoria Park', 22]], att: [[1999, 557], [2007, 519]], def: [[2207, 521], [2213, 505]] },
+        { zh: '維多利亞公園', en: 'Victoria Park', st: 1, o: [[2206, 520, 20, '維園足球場', 'the Victoria Park courts', 32]], att: [[2076, 560], [2118, 596]], def: [[2291, 477], [2305, 527]] }] },
+  hk20xx_08: { from: 'cwb', drop: ['bauhinia'], place: ['灣仔 · 金紫荊廣場', 'Wan Chai · Golden Bauhinia Square'], sky: ['x08a', 'x08a', 'x08b', 'x08c'], size: [76, 14, 420, 122], hold: [93, 119, 119, 16, 26, 61], len: '9 至 20',
+    cars: [['m1a2', 1505, 345, -180], ['acv', 1497, 357, 135], ['humvee', 1499, 335, 135], ['t59', 1245, 327, 0], ['zsl93', 1253, 317, 0], ['water', 1251, 339, 0], ['carrier', 1243, 317, -45], ['ptruck', 1239, 335, 0]],
+    civ: [['car', 893, 372, -175, 0x6b7f8d], ['mvan', 958, 389, -178], ['taxi', 766, 300, 92], ['minibus', 1412.3, 370.5, 178], ['taxi', 1177.3, 351.9, -161], ['minibus', 932.4, 395.9, 4], ['van', 1423.1, 362.9, -156], ['van', 1429.5, 360, -156], ['van', 1049.6, 383.5, 14], ['van', 1042.8, 385.2, 14], ['van', 776.5, 236.5, -87], ['van', 776.1, 229.5, -87]], props: [{ t: 'x08' }], bit: [856.1, 304.3, 0.2, 0.47],
+    S: [{ zh: '鴻興道', en: 'Hung Hing Road', o: [[1392, 341, 18, '鴻興道', 'Hung Hing Road', 22]], att: [[1497, 345], [1483, 335]], def: [[1253, 327], [1269, 321]] },
+        { zh: '運動場北面', en: 'North of the sports ground', o: [[1190, 320, 18, '運動場北面', 'north of the sports ground', 22]], att: [[1297, 321], [1289, 339]], def: [[1045, 321], [1053, 305]] },
+        { zh: '灣仔碼頭', en: 'Wan Chai Ferry Pier', o: [[1035, 308, 18, '灣仔碼頭', 'Wan Chai Ferry Pier', 22]], att: [[1141, 309], [1131, 323]], def: [[927, 341], [913, 331]] },
+        { zh: '海旁', en: 'The waterfront', o: [[926, 340, 18, '灣仔海旁', 'the Wan Chai waterfront', 24]], att: [[1062, 330], [1036, 404]], def: [[829, 345], [837, 371]] },
+        { zh: '博覽道', en: 'Expo Drive', o: [[772, 262, 15, '博覽道', 'Expo Drive', 16]], att: [[868, 330], [820, 392]], def: [[769, 167], [739, 179]] },
+        { zh: '金紫荊廣場', en: 'Golden Bauhinia Square', o: [[732, 158, 18, '金紫荊廣場', 'Golden Bauhinia Square', 20]], att: [[776, 262], [782, 288]], def: [[629, 101], [615, 97]] }] },
+  hk20xx_09: { from: 'tamar', drop: ['podium'], edit(M) { M.design.props = M.design.props.map(p => p.t === 'legco' ? Object.assign({}, p, { ext: 1 }) : p); }, place: ['金鐘 · 添美道', 'Admiralty · Tim Mei Avenue'], sky: ['x09a', 'x09a', 'x09b', 'x09b'], size: [138, 14, 420, 380], hold: [75, 86, 6, 6, 74, 71], len: '10 至 22',
+    cars: [['m1a2', 1135, 723, -180], ['acv', 1129, 713, -180], ['humvee', 1139, 713, -45], ['t59', 1049, 899, -90], ['zsl93', 1073, 919, 0], ['water', 1075, 905, 45], ['carrier', 1063, 925, 0], ['ptruck', 1089, 905, 90]],
+    civ: [['taxi', 868, 944, -23], ['car', 853, 911, 155, 0x5d7386], ['mvan', 826, 902, 146], ['car', 884, 926, -14, 0xd8d8d2], ['minibus', 1044.4, 800.3, 163], ['taxi', 1072.5, 935.2, 4], ['minibus', 897.9, 1067.4, -112], ['taxi', 978.7, 959.4, 7], ['van', 1107.8, 823.3, -6], ['van', 1100.9, 822.6, -6], ['van', 969.2, 906.2, -105], ['van', 971, 899.4, -105], ['van', 817.1, 938.6, 145], ['van', 822.8, 942.6, 145]], props: [{ t: 'x09' }], bit: [907, 886.9, 0.4, 0.6],
+    S: [{ zh: '龍匯道', en: 'Lung Wui Road', o: [[1080, 805, 15, '龍匯道', 'Lung Wui Road', 30]], att: [[1127, 722], [1140, 735]], def: [[1057, 893], [1081, 895]] },
+        { zh: '演藝道口', en: 'The Performing Arts Avenue junction', o: [[1060, 905, 15, '演藝道口', 'the Performing Arts Avenue junction', 30]], att: [[1075, 811], [1085, 813]], def: [[962, 928], [957, 944]] },
+        { zh: '添美道口', en: 'The Tim Mei Avenue junction', o: [[958, 930, 16, '添美道口', 'the Tim Mei Avenue junction', 23]], att: [[1055, 907], [1059, 917]], def: [[915, 1011], [905, 1007]] },
+        { zh: '樂禮街', en: 'Rodney Street', o: [[905, 1035, 16, '樂禮街', 'Rodney Street', 22]], att: [[957, 951], [945, 945]], def: [[867, 953], [855, 955]] },
+        { zh: '夏慤道', en: 'Harcourt Road', st: 1, o: [[846, 926, 17, '夏慤道', 'Harcourt Road', 25]], att: [[891, 1015], [901, 1011]], def: [[919, 871], [913, 861]] },
+        { zh: '政府總部廣場', en: 'Government Square', st: 2, o: [[936, 852, 19, '政府總部外的廣場', 'the square outside Government HQ', 42]], att: [[861, 917], [863, 927]], def: [[965, 777], [883, 789]] }] },
+  hk20xx_10: { camp: 1, from: 'tamar', place: ['中環 · 海旁長廊', 'Central · The Waterfront'], sky: ['x10a', 'x10b', 'x10c'], size: [129, 14, 420, 182], hold: [35, 45, 74, 119, 98, 64], len: '9 至 20',
+    /* 軍營的矮樓：米白色 */
+    edit(M, B) { M.blds = B.blds.map(b => b.k === 'barrack' ? Object.assign({}, b, { k: 'cream' }) : b); },
+    cars: [['m1a2', 1097, 685, -180], ['acv', 1095, 673, 135], ['humvee', 1091, 693, -180], ['t59', 907, 609, 45], ['zsl93', 921, 599, 0], ['water', 903, 597, 90], ['carrier', 903, 619, -90], ['ptruck', 895, 607, 180]],
+    civ: [['ptruck', 1034, 672, 11], ['ptruck', 648, 608, -11], ['ptruck', 716, 478, -21], ['ptruck', 786, 700, -105], ['ptruck', 633, 700, -74], ['ptruck', 690, 676, -17], ['taxi', 1020.9, 651.3, -1], ['minibus', 574.7, 585.3, -19], ['taxi', 717.6, 659.9, -16], ['car', 585.7, 577.4, 158], ['van', 1014.6, 667, 177], ['van', 1021.6, 667.3, 177], ['van', 786.3, 501.5, -21], ['van', 779.8, 499, -21], ['van', 737.7, 616.9, -13], ['van', 730.9, 615.3, -13]], props: [{ t: 'x10' }], bit: [857, 603, 0.5],
+    S: [{ zh: '龍和道', en: 'Lung Wo Road', o: [[990, 665, 16, '龍和道東段', 'the east end of Lung Wo Road', 31]], att: [[1077, 669], [1073, 679]], def: [[907, 601], [901, 613]] },
+        { zh: '添馬公園', en: 'Tamar Park', o: [[870, 590, 16, '添馬公園', 'Tamar Park', 31]], att: [[941, 635], [937, 645]], def: [[787, 531], [793, 523]] },
+        { zh: '軍用碼頭', en: 'The military dock', o: [[754, 503, 16, '軍用碼頭', 'the military dock', 33]], att: [[821, 551], [817, 561]], def: [[675, 539], [677, 551]] },
+        { zh: '愛丁堡廣場', en: 'Edinburgh Place', o: [[600, 610, 16, '愛丁堡廣場', 'Edinburgh Place', 33]], att: [[667, 547], [667, 557]], def: [[705, 625], [701, 635]] },
+        { zh: '軍營閘口', en: 'The barracks gate', o: [[706, 626, 15, '軍營閘口', 'the barracks gate', 31]], att: [[621, 621], [623, 611]], def: [[655, 715], [665, 721]] },
+        { zh: '軍營操場', en: 'The parade ground', o: [[655, 732, 16, '中環軍營操場', 'the Central Barracks parade ground', 41]], att: [[699, 661], [689, 659]], def: [[655, 824], [727, 805]] }] },
+  /* 前庭：拿走原址的樓宇輪廓（主樓另外手工建）、副樓、車道和樹；鋪一片平地 */
+  hk20xx_11: { from: 'x11', edit(M, B) { const F = XGH, inn = (x, z) => inPoly(x, z, F.yard); M.blds = B.blds.filter(b => { let x = 0, z = 0; const n = b.p.length / 2; for (let i = 0; i < n; i++) { x += b.p[i * 2] / n; z += b.p[i * 2 + 1] / n; } return !(hyp(x - 133, z - 364) < 16 || hyp(x - 140, z - 438) < 14); });
+      M.roads = B.roads.filter(r => r.c !== 'V' || !r.p.some((v, i) => i % 2 === 0 && inn(v, r.p[i + 1]))); const T = []; for (let i = 0; i < B.trees.length; i += 3) if (!inn(B.trees[i], B.trees[i + 1])) T.push(B.trees[i], B.trees[i + 1], B.trees[i + 2]); const G = F.lawn; for (let x = 78; x < 216; x += 11) for (let z = 300; z < 452; z += 11) { const h = hash2(x, z), px = x + (h - 0.5) * 9, pz = z + (hash2(z, x) - 0.5) * 9; if (h > 0.42 || !inPoly(px, pz, G) || inn(px, pz) || F.keep.some(q => hyp(px - q[0], pz - q[1]) < q[2]) || M.roads.some(r => r.p.some((v, i) => i % 2 === 0 && hyp(v - px, r.p[i + 1] - pz) < 7))) continue; T.push(px, pz, 0.9 + h); }
+      M.trees = T; M.areas = B.areas.concat([{ k: 'park', n: -1, p: G.flat() }, { k: 'plaza', n: -1, p: F.yard.flat() }]); M.shops = 0; },
+    place: ['中環 · 禮賓府', 'Central · Government House'], sky: ['x11a', 'x11a', 'x11a', 'x11b'], size: [82, 14, 420, 172], hold: [31, 102, 57, 53, 119, 25], len: '8 至 16',
+    cars: [['m1a2', 445, 65, 0], ['acv', 457, 53, 90], ['humvee', 439, 57, 0], ['t59', 571, 247, 135], ['zsl93', 587, 261, 45], ['water', 549, 249, 90], ['carrier', 583, 233, 135], ['ptruck', 553, 261, 180]],
+    civ: [['mvan', 282.2, 208, -15], ['car', 382, 240, -73, 0x4d5a63], ['taxi', 246.6, 216, -100], ['minibus', 366.8, 234.3, -174], ['taxi', 420, 217.5, 10], ['mvan', 523.4, 218.9, -10], ['minibus', 327.9, 441.3, 71], ['van', 507.1, 216.1, -10], ['van', 500.2, 214.9, -10], ['van', 466.3, 327.3, -134], ['van', 471.2, 322.3, -134], ['van', 210.7, 330.7, 109], ['van', 213, 337.3, 109]], props: [{ t: 'x11' }], bit: [474.6, 170, 1.9, 0.92], fore: { at: [xGh(59, 12), xGh(81, 12)], face: 2.07, board: [...xGh(64, 9.5), 2.07], court: [xGh(12, 1), xGh(120, 1), xGh(118, 47), xGh(92, 47), xGh(46, 26)] },
+    S: [{ zh: '花園', en: 'Garden', o: [[528, 160, 18, '花園', 'the garden', 24]], att: [[452, 60], [598, 110]], def: [[565, 241], [497, 271]] },
+        { zh: '銀行街口', en: 'The Bank Street junction', o: [[395, 222, 16, '銀行街口', 'the Bank Street junction', 22]], att: [[491, 199], [481, 175]], def: [[357, 303], [343, 313]] },
+        { zh: '商業廣場', en: 'Commercial Plaza', o: [[452, 350, 16, '商業廣場', 'the commercial plaza', 18]], att: [[498, 246], [572, 356]], def: [[369, 427], [401, 393]] },
+        { zh: '花園道', en: 'Garden Road', o: [[345, 418, 16, '花園道', 'Garden Road', 22]], att: [[427, 361], [425, 379]], def: [[243, 347], [253, 361]] },
+        { zh: '下亞厘畢道', en: 'Lower Albert Road', o: [[240, 345, 16, '下亞厘畢道', 'Lower Albert Road', 22]], att: [[321, 407], [331, 421]], def: [[125, 405], [139, 415]] },
+        { zh: '禮賓府', en: 'Government House', o: [[...xGh(70, 24), 17, '禮賓府', 'Government House', 34]], att: [[240, 484], [24, 372]], def: [[96, 304], [170, 310]], tdef: [[59, 341], [181, 361]] }] },
+  hk20xx_12: { from: 'sheungwan', place: ['上環 · 干諾道西', 'Sheung Wan · Connaught Road West'], sky: ['x12a', 'x12a', 'x12b'], size: [85, 14, 420, 125], hold: [99, 119, 119, 87, 99, 99, 111], len: '8 至 19',
+    cars: [['m1a2', 1443, 347, -180], ['acv', 1437, 357, -180], ['humvee', 1447, 357, 0], ['t59', 1245, 285, 0], ['zsl93', 1253, 275, 0], ['water', 1241, 273, -45], ['carrier', 1237, 291, -90], ['ptruck', 1219, 289, 45]],
+    civ: [['ptruck', 1088, 238, 0], ['ptruck', 846, 250, 0], ['ptruck', 318, 236, 11], ['taxi', 1366.6, 330.1, -93], ['minibus', 1353.7, 297.4, -16], ['taxi', 993.5, 258.8, 175], ['minibus', 739.2, 306.7, 178], ['taxi', 558.8, 304.1, -2], ['minibus', 433.9, 300, -2], ['taxi', 237.1, 214.7, -140], ['car', 1170, 279.2, 167], ['van', 1309.8, 315.2, -16], ['van', 1303.1, 313.2, -16], ['van', 769.8, 272.1, -92], ['van', 770.1, 265.1, -92], ['van', 355.9, 294, -182], ['van', 362.9, 294.3, -182]], props: [{ t: 'x12' }], bit: [250.4, 264.6, 0.31], fore: { at: [[241.6, 259.9]], face: -1.884, court: [[212, 275.6], [278, 254.2], [268, 224], [202, 245.6]] },
+    S: [{ zh: '西港城', en: 'Western Market', o: [[1338, 322, 16, '西港城外', 'outside Western Market', 22]], att: [[1423, 335], [1357, 403]], def: [[1227, 289], [1231, 279]] },
+        { zh: '消防局外', en: 'Outside the fire station', o: [[1155, 248, 16, '上環消防局外', 'outside Sheung Wan Fire Station', 22]], att: [[1229, 263], [1229, 289]], def: [[1029, 247], [1035, 239]] },
+        { zh: '干諾道西', en: 'Connaught Road West', o: [[965, 240, 16, '干諾道西', 'Connaught Road West', 22]], att: [[1051, 243], [1049, 253]], def: [[841, 247], [847, 255]] },
+        { zh: '威利麻街口', en: 'The Wilmer Street junction', st: 1, o: [[773, 303, 15, '威利麻街口', 'the Wilmer Street junction', 22]], att: [[837, 251], [861, 311]], def: [[647, 305], [649, 295]] },
+        { zh: '桂香街口', en: 'The Kwai Heung Street junction', o: [[590, 303, 16, '桂香街口', 'the Kwai Heung Street junction', 22]], att: [[677, 303], [653, 273]], def: [[465, 301], [471, 293]] },
+        { zh: '西區警署外', en: 'Outside Western Police Station', st: 2, o: [[398, 297, 16, '西區警署外', 'outside Western Police Station', 24]], att: [[483, 301], [483, 291]], def: [[281, 291], [279, 301]] },
+        { zh: '中聯辦', en: 'The Liaison Office', o: [[248, 246, 17, '中聯辦門外', 'outside the Liaison Office', 28]], att: [[333, 233], [311, 295]], def: [[137, 273], [133, 259]] }] },
+  hk20xx_13: { from: 'x13', place: ['西環 · 石塘咀', 'Sai Wan · Shek Tong Tsui'], sky: ['x13a', 'x13a', 'x13b'], size: [79, 14, 420, 136], hold: [91, 61, 44, 60, 56], len: '9 至 18',
+    cars: [['m1a2', 713, 103, -180], ['acv', 711, 115, 135], ['humvee', 721, 109, -180], ['t59', 473, 163, -45], ['zsl93', 469, 173, 0], ['water', 467, 153, -90], ['carrier', 459, 169, 0], ['ptruck', 517, 161, 45]],
+    civ: [['taxi', 619.1, 164.4, -74], ['minibus', 460.6, 137.7, 108], ['taxi', 357, 166, 106], ['minibus', 239.6, 329.2, -46], ['car', 442.9, 174.1, 17], ['van', 637.9, 119.4, 15], ['van', 631.2, 121.3, 15], ['van', 401.4, 190.5, -163], ['van', 408.1, 188.5, -163], ['van', 226.5, 318, 43], ['van', 221.3, 322.8, 43]], props: [{ t: 'x13' }], bit: [408.9, 174.95, 0.315, 1.36, 1.3],
+    S: [{ zh: '水街口', en: 'The Water Street junction', o: [[607, 131, 16, '水街口', 'the Water Street junction', 27]], att: [[705, 103], [694, 108]], def: [[519, 151], [525, 159]] },
+        { zh: '嘉安街口', en: 'The Ka On Street junction', o: [[478, 163, 16, '嘉安街口', 'the Ka On Street junction', 27]], att: [[575, 139], [573, 157]], def: [[373, 197], [373, 215]] },
+        { zh: '屈地街口', en: 'The Whitty Street junction', o: [[372, 196, 16, '屈地街口', 'the Whitty Street junction', 26]], att: [[470, 166], [456, 112]], def: [[262, 196], [392, 296]] },
+        { zh: '山道', en: 'Hill Road', st: 1, o: [[240, 290, 16, '山道', 'Hill Road', 25]], att: [[277, 209], [301, 245]], def: [[143, 281], [141, 261]] },
+        { zh: '街尾', en: 'The end of the street', o: [[212, 184, 17, '石塘咀電車總站', 'the Shek Tong Tsui tram terminus', 32]], att: [[318, 212], [262, 236]], def: [[141, 179], [125, 175]] }] },
+  hk20xx_14: { camp: 1, from: 'x14', place: ['赤鱲角 · 香港國際機場', 'Chek Lap Kok · Hong Kong International Airport'], sky: ['x14a', 'x14b'], size: [82, 14, 420, 128], hold: [41, 119, 29, 106, 119, 91, 77], len: '9 至 19',
+    apron: 0xb4b6b3, edit: M => { M.shops = 0; }, cars: [['m1a2', 825, 777, -180], ['acv', 841, 769, -180], ['humvee', 827, 787, -90], ['t59', 709, 579, 0], ['zsl93', 721, 569, -45], ['water', 709, 567, -135], ['carrier', 697, 583, 45], ['ptruck', 699, 595, -90]],
+    civ: [['ptruck', 790, 700, -86], ['ptruck', 736, 610, -34], ['ptruck', 676, 500, -109], ['ptruck', 566, 580, -69], ['ptruck', 420, 446, 20], ['ptruck', 368, 430, -69], ['ptruck', 270, 404, -23], ['ptruck', 126, 356, 20], ['ptruck', 208, 316, -69], ['taxi', 652, 470, -109], ['taxi', 658, 456, -109], ['mvan', 700, 540, -17], ['minibus', 822.3, 683, -94], ['taxi', 686.5, 552.2, -94], ['van', 786.8, 681.2, -31], ['van', 780.7, 677.6, -31], ['van', 674.3, 521.6, 104], ['van', 676, 528.5, 104], ['van', 355.9, 401.1, 47], ['van', 351.1, 406.2, 47]], props: [{ t: 'x14' }], bit: [652.5, 412, 0.3],
+    S: [{ zh: '暢航路', en: 'Cheong Hong Road', o: [[818, 650, 16, '暢航路', 'Cheong Hong Road', 29]], att: [[829, 770], [805, 768]], def: [[717, 579], [711, 595]] },
+        { zh: '迴旋處', en: 'The roundabout', o: [[705, 578, 17, '暢順路迴旋處', 'the Cheong Shun Road roundabout', 32]], att: [[783, 647], [797, 635]], def: [[691, 465], [665, 475]] },
+        { zh: '客運大樓', en: 'The passenger terminal', st: 1, o: [[650, 425, 16, '客運大樓門外', 'outside the passenger terminal', 27]], att: [[663, 509], [685, 505]], def: [[583, 341], [615, 327]] },
+        { zh: '停機坪閘口', en: 'The apron gate', o: [[600, 560, 15, '停機坪閘口', 'the apron gate', 32]], att: [[633, 469], [627, 453]], def: [[493, 563], [487, 567]] },
+        { zh: '停機坪', en: 'The apron', st: 2, o: [[490, 450, 18, '停機坪', 'the apron', 35]], att: [[565, 519], [571, 503]], def: [[397, 389], [385, 423]] },
+        { zh: '滑行道', en: 'The taxiway', o: [[330, 385, 18, '滑行道', 'the taxiway', 28]], att: [[427, 407], [437, 421]], def: [[205, 337], [199, 353]] },
+        { zh: '西停機坪', en: 'The west apron', st: 3, o: [[170, 335, 18, '西停機坪', 'the west apron', 46]], att: [[263, 371], [247, 377]], def: [[47, 345], [61, 333]] }] },
+  hk20xx_15: { camp: 1, from: 'x15', place: ['九龍塘 · 九龍東軍營', 'Kowloon Tong · Kowloon East Barracks'], sky: ['x15a', 'x15b'], size: [89, 14, 420, 138], hold: [56, 104, 119, 12, 119, 88], len: '9 至 20',
+    edit: M => { M.shops = 0; }, cars: [['m1a2', 341, 603, -180], ['acv', 335, 613, -180], ['humvee', 321, 605, 135], ['t59', 335, 355, 90], ['zsl93', 327, 361, -90], ['water', 343, 331, 0], ['carrier', 345, 345, -180], ['ptruck', 331, 337, -90]],
+    civ: [['ptruck', 334, 516, -92], ['ptruck', 346, 398, -89], ['ptruck', 262, 276, -3], ['ptruck', 234, 87, 0], ['ptruck', 188, 160, -89], ['ptruck', 200, 276, -3], ['ptruck', 216, 353, -96], ['ptruck', 150, 262, -86], ['taxi', 338, 440, 86], ['mvan', 346, 296, -95], ['minibus', 327.8, 513.6, -93], ['minibus', 327.3, 398.4, 87], ['van', 321.3, 526.7, 87], ['van', 320.9, 533.7, 87], ['van', 340.5, 267.3, 82], ['van', 339.5, 274.2, 82], ['van', 100.3, 244.9, -93], ['van', 100.7, 237.9, -93]], props: [{ t: 'x15' }], bit: [331.6, 297, 1.7],
+    S: [{ zh: '聯福道南', en: 'South Renfrew Road', o: [[322, 480, 16, '聯福道南', 'the south end of Renfrew Road', 22]], att: [[333, 603], [309, 599]], def: [[335, 363], [337, 345]] },
+        { zh: '浸大門外', en: 'Outside Baptist University', o: [[337, 365, 16, '浸會大學門外', 'outside Baptist University', 22]], att: [[329, 465], [323, 481]], def: [[301, 269], [291, 283]] },
+        { zh: '聯福道閘口', en: 'The Renfrew Road gate', st: 1, o: [[300, 268, 15, '聯福道閘口', 'the Renfrew Road gate', 24]], att: [[337, 343], [347, 329]], def: [[231, 159], [249, 161]] },
+        { zh: '北營房', en: 'The north barrack blocks', o: [[200, 113, 16, '北營房', 'the north barrack blocks', 16]], att: [[255, 173], [247, 165]], def: [[105, 181], [105, 163]] },
+        { zh: '營房', en: 'The barrack blocks', o: [[176, 235, 16, '營房', 'the barrack blocks', 22]], att: [[183, 133], [211, 143]], def: [[235, 355], [217, 361]] },
+        { zh: '操場', en: 'The parade ground', st: 2, o: [[245, 405, 17, '操場', 'the parade ground', 32]], att: [[199, 321], [217, 321]], def: [[128, 440], [140, 398]] }] },
+  hk20xx_16: { camp: 1, from: 'x16', place: ['八鄉 · 石崗軍營', 'Pat Heung · Shek Kong Barracks'], sky: ['x16a', 'x16b'], size: [121, 14, 420, 217], hold: [95, 119, 104, 111, 56, 103, 109], len: '11 至 24',
+    apron: 0x909395, cars: [['m1a2', 11, 189, 0], ['acv', 19, 177, -90], ['humvee', 9, 179, 90], ['t59', 239, 299, -180], ['zsl93', 241, 283, -180], ['water', 251, 291, -90], ['carrier', 239, 309, -180], ['ptruck', 215, 291, 90]],
+    civ: [['ptruck', 62, 226, -43], ['ptruck', 140, 270, -24], ['ptruck', 238, 262, -21], ['ptruck', 312, 300, -21], ['ptruck', 352, 256, -21], ['ptruck', 438, 407, 158], ['ptruck', 540, 356, -21], ['ptruck', 640, 392, -21], ['ptruck', 574, 372, -115], ['ptruck', 760, 330, -92], ['ptruck', 704, 322, -21], ['ptruck', 812, 392, -23], ['ptruck', 878, 366, -17], ['ptruck', 930, 330, -69], ['taxi', 74.1, 247.6, 131], ['minibus', 69, 261.9, -173], ['van', 152.9, 279.3, -20], ['van', 146.4, 276.9, -20], ['van', 407.4, 393.3, -98], ['van', 408.3, 386.4, -98], ['van', 714.8, 326.3, -177], ['van', 721.8, 326, -177]], props: [{ t: 'x16' }], bit: [412, 266, 0.6, 0.9, 1.6],
+    S: [{ zh: '機場路口', en: 'The airfield road', o: [[105, 262, 16, '機場路口', 'the airfield road junction', 32]], att: [[18, 185], [30, 250]], def: [[207, 291], [211, 301]] },
+        { zh: '停機坪', en: 'The apron', st: 1, o: [[265, 285, 17, '停機坪', 'the apron', 32]], att: [[165, 283], [173, 249]], def: [[375, 283], [381, 293]] },
+        { zh: '跑道西段', en: 'The west runway', o: [[390, 270, 18, '跑道西段', 'the west end of the runway', 34]], att: [[285, 271], [295, 285]], def: [[461, 355], [447, 359]] },
+        { zh: '機庫', en: 'The hangars', st: 2, o: [[470, 385, 16, '機庫外', 'outside the hangars', 34]], att: [[413, 303], [397, 309]], def: [[581, 385], [579, 373]] },
+        { zh: '跑道中段', en: 'The middle of the runway', o: [[600, 365, 18, '跑道中段', 'the middle of the runway', 26]], att: [[495, 365], [503, 385]], def: [[695, 323], [701, 335]] },
+        { zh: '兵房', en: 'The barrack blocks', st: 3, o: [[735, 300, 17, '兵房', 'the barrack blocks', 34]], att: [[643, 337], [653, 359]], def: [[843, 291], [841, 319]] },
+        { zh: '練兵場', en: 'The drill ground', o: [[905, 345, 19, '練兵場', 'the drill ground', 42]], att: [[815, 307], [825, 293]], def: [[999, 391], [1017, 347]] }] }
+};
+/* 據點附近的補給、車位等都由引擎按上面的位置安排；這裡把每關登記成一個行動，並列入 20XX 的地圖清單 */
+function xMaps() {
+  for (const D of XD.maps) { const id = D.id, Q = XM[id]; if (!Q) continue; const B = MAP_LIST.find(q => q.id === Q.from) || XMAPS[Q.from], no = +id.slice(-2), z = Q.size;
+    const I = Object.assign({}, B, { id, no, zh: D.name[0], en: D.name[1], placeZh: Q.place[0], placeEn: Q.place[1], briefZh: D.intro[0], briefEn: D.intro[1], x: 1 }); Object.defineProperty(I, 'date', { get: () => xl(D.time), enumerable: true }); DLC.maps.push(I);
+    const res = w => ({ zh: '', en: '', txZh: [D.res[w][0]], txEn: [D.res[w][1]] });
+    OPS[id] = { map: id, att: 'prot', x: { prot: 'xa', pol: 'xb' }, waves: 3, mood0: Q.sky[0], len: Q.len, park: 1, score: OP_SCORE,
+      size: { 32: { per: 16, tickets: z[0], bonus: z[1], ot: 45, dur: z[2] }, 64: { per: 32, tickets: z[3], bonus: Math.round(z[1] * 1.8), ot: 60, dur: Math.round(z[2] * 1.2), cap: 0.85 } },          // 人多，攻方難擠進據點：佔領快一點
+      zh: D.name[0], en: D.name[1], enS: D.name[1], subZh: XD.chapters[D.ch][0], subEn: XD.chapters[D.ch][1], whenZh: D.time[0], whenEn: D.time[1], bf: [{ zh: D.name[0], en: D.name[1], whenZh: D.time[0], whenEn: D.time[1] }],
+      S: Q.S.map(s => Object.assign({ bf: 0 }, s)), introZh: [D.intro[0]], introEn: [D.intro[1]], end: { A: res('B'), B: res('B'), C: res('B'), D: res('A') }, epiZh: [], epiEn: [] };
+    CFG.TOUR.t[id] = 95; CFG.TOUR.hold[id] = Q.hold; }
+}
+const xInfo = id => XD.maps.find(q => q.id === id);
+/* 地圖數據：沿用原版街道的，複製一份再換上這一關的擺設、車輛和起點；自己有檔案的，補上同樣的資料。原版那一份不會被改動 */
+function xMap(id) {
+  const Q = XM[id], B = MAPS[Q.from || id], I = mapInfo(id), M = Object.assign({}, B, { id, base: Q.from, zh: I.zh, en: I.en, placeZh: I.placeZh, placeEn: I.placeEn, briefZh: I.briefZh, briefEn: I.briefEn }); Object.defineProperty(M, 'date', { get: () => I.date, enumerable: true });
+  const S0 = Q.S[0]; M.design = Object.assign({}, B.design, { spawn: { prot: S0.att, pol: S0.def }, veh: Q.cars, cp: null, cps: null, props: (B.design.props || []).filter(p => !(Q.drop || []).includes(p.t)).concat(Q.props || []) });
+  if (Q.apron) M.apron = Q.apron; if (Q.edit) Q.edit(M, B); return MAPS[id] = M;
+}
+/* 天色：v 由 0 走到最後一種天色，跟着戰線推進；提早攻下一區就加快追上去，不會一下子跳 */
+function xMood(force) {
+  const X = GS.x, Q = XM[GS.id]; if (!X || !Q) return; const N = Q.sky.length - 1, op = GS.op, si = op ? op.si : GS.tour ? GS.tour.i : 0, len = op ? op.K.dur : isFinite(GS.tLeft) ? tourTime(GS.id, GS.sb) : 240, t = op ? len - op.tLeft : len - GS.tLeft, goal = X.final ? N : N * (si + clamp(t / len, 0, 1) * 0.9) / Q.S.length;
+  if (force || X.moodV === undefined) X.moodV = force && si === 0 ? 0 : goal; else X.moodV += clamp(goal - X.moodV, 0, 0.012); const v = Math.min(X.moodV, N - 1e-4), k = Math.round(v * 40); if (k === X.moodK && !force) return; X.moodK = k; const i = Math.min(N - 1, v | 0), f = N ? v - i : 0; applyMood(f <= 0.001 ? MOOD[Q.sky[i]] : moodMix(MOOD[Q.sky[i]], MOOD[Q.sky[i + 1]], f));
+}
