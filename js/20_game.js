@@ -343,6 +343,9 @@ function meleeHit(u, wn) {
 }
 
 /* ---------- 投射物 ---------- */
+/* 飛行物到了 (x, y, z)：碰到哪一件擋飛行物的建造物、哪一部車（沒有就是 null）。updProjs 和玩家的落點預覽（lobFly）共用 */
+function projBarr(x, y, z) { for (let b$i = 0, b$a = GS.barrs, b; (b = b$a[b$i]); b$i++) { if (!b.blockP || y < b.y - 0.1 || y > b.y + b.h) continue; const ex = x - b.x, ez = z - b.z, er = b.r + (b.hl || 0); if (ex * ex + ez * ez > er * er) continue; if (barrDist(b, x, z) < b.r) return b; } return null; }
+function projVeh(x, y, z) { for (let v$i = 0, v$a = GS.vehs, v; (v = v$a[v$i]); v$i++) { if (v.dead) continue; const C = CFG.VEH[v.kind]; if (y < v.y + 0.2 || y > v.y + C.hgt) continue; const ex = x - v.x, ez = z - v.z, er = (C.len + C.wid) * 0.5; if (ex * ex + ez * ez > er * er) continue; const l = vehLocal(v, x, z); if (Math.abs(l[0]) < C.len / 2 && Math.abs(l[1]) < C.wid / 2) return v; } return null; }
 function updProjs(dt) {
   const P = GS.projs;
   for (let i = P.length - 1; i >= 0; i--) {
@@ -351,10 +354,8 @@ function updProjs(dt) {
     for (let s = 0; s < steps && !dead; s++) {
       p.vy -= p.g * h; const nx = p.x + p.vx * h, ny = p.y + p.vy * h, nz = p.z + p.vz * h;
       if (!inWorld(nx, nz) || solidAt((p.x + nx) / 2, (p.y + ny) / 2, (p.z + nz) / 2) || solidAt(nx, ny, nz)) { impact(p, p.x, p.y, p.z, null, null); dead = true; break; }            // 中途也查一點：窄牆只有 0.3 米厚
-      let hitB = null; for (let b$i = 0, b$a = GS.barrs, b; (b = b$a[b$i]); b$i++) { if (!b.blockP || ny < b.y - 0.1 || ny > b.y + b.h) continue; const ex = nx - b.x, ez = nz - b.z, er = b.r + (b.hl || 0); if (ex * ex + ez * ez > er * er) continue; if (barrDist(b, nx, nz) < b.r) { hitB = b; break; } }
-      if (hitB) { impact(p, p.x, p.y, p.z, null, null, hitB); dead = true; break; }
-      let hitV = null; for (let v$i = 0, v$a = GS.vehs, v; (v = v$a[v$i]); v$i++) { if (v.dead) continue; const C = CFG.VEH[v.kind]; if (ny < v.y + 0.2 || ny > v.y + C.hgt) continue; const ex = nx - v.x, ez = nz - v.z, er = (C.len + C.wid) * 0.5; if (ex * ex + ez * ez > er * er) continue; const l = vehLocal(v, nx, nz); if (Math.abs(l[0]) < C.len / 2 && Math.abs(l[1]) < C.wid / 2) { hitV = v; break; } }
-      if (hitV && hitV.drv !== p.own) { impact(p, p.x, p.y, p.z, null, hitV.side !== p.side || isTrain() ? hitV : null); dead = true; break; }          // 自己一方的車一樣會擋住，只是不受傷
+      const hitB = projBarr(nx, ny, nz); if (hitB) { impact(p, p.x, p.y, p.z, null, null, hitB); dead = true; break; }
+      const hitV = projVeh(nx, ny, nz); if (hitV && hitV.drv !== p.own) { impact(p, p.x, p.y, p.z, null, hitV.side !== p.side || isTrain() ? hitV : null); dead = true; break; }          // 自己一方的車一樣會擋住，只是不受傷
       let hitU = null, zone = 0; for (let e$i = 0, e$a = GS.units, e; (e = e$a[e$i]); e$i++) { if (mate(e, p.side) || e === p.own || !e.alive || e.veh) continue; zone = hitUnit(e, nx, ny, nz, p.vx, p.vz); if (!zone) continue; hitU = e; break; }
       if (hitU) { impact(p, nx, ny, nz, hitU, null, null, zone); dead = true; break; }
       p.x = nx; p.y = ny; p.z = nz;
@@ -403,7 +404,7 @@ function updPops(dt) {
     if (p.t >= CRACK.end) { fxCracker(p.x, p.y, p.z, true); if (PL) GS.shake = Math.max(GS.shake, clamp(1 - hyp(p.x - PL.x, p.z - PL.z) / 40, 0, 1) * 0.5); GS.pops[i] = GS.pops[GS.pops.length - 1]; GS.pops.pop(); } }
 }
 
-/* ---------- 地上的範圍：火和催淚煙是持續傷害，兩者互相抵銷；瓜肉不傷人，只是令對方走不快 ---------- */
+/* ---------- 地上的範圍：火和催淚煙是持續傷害，兩者互相抵銷；瓜肉不傷人，只是令對方走不快。西瓜遇火就燒掉（火不受影響），和催淚煙互不影響 ---------- */
 function addZone(type, x, y, z, own, W) {
   const gy = floorAt(x, z, y + 0.8); if (type === 'melon') return melonLand(x, gy, z, own, W);
   for (let i = GS.zones.length - 1; i >= 0; i--) { const o = GS.zones[i]; if (o.type !== type && o.type !== 'melon' && !(o.off > GS.t) && hyp(o.x - x, o.z - z) < Math.max(o.r, W.zr) && Math.abs(o.y - gy) < 2.5) {
@@ -426,6 +427,13 @@ function melonLand(x, y, z, own, W) {
   for (let k = 0; k < W.rinds; k++) { const a = a0 + (k + rnd(-0.28, 0.28)) / W.rinds * TAU, d = Math.min(rnd(0.55, 0.8) * W.zr, rayHit(x, y + 0.3, z, Math.cos(a), 0, Math.sin(a), W.zr) - 0.3); if (d < 0.2) continue;
     const rx = x + Math.cos(a) * d, rz = z + Math.sin(a) * d, ry = floorAt(rx, rz, y + 0.6); if (!inWorld(rx, rz) || Math.abs(ry - y) > 0.5) continue; const q = rindMesh(); q.position.set(rx, ry, rz); q.rotation.y = rnd(0, TAU); q.updateMatrix(); G3.scene.add(q); zn.rinds.push({ x: rx, y: ry, z: rz, m: q }); }
   GS.zones.push(zn); if (GS.zones.length > 30) rmZone(GS.zones.findIndex(q => !q.keep)); return zn;
+}
+/* 西瓜是不是在火裡：汽油彈的火場（中心相距不過兩者之中較大的半徑，和火與煙相遇的算法一樣；暫時熄了的不算），或者燃燒的雜物 */
+const melonInFire = z => GS.zones.some(o => o.type === 'fire' && !(o.off > GS.t) && Math.abs(o.y - z.y) < 2.5 && hyp(o.x - z.x, o.z - z.z) < Math.max(o.r, z.r)) || GS.barrs.some(b => b.type === 'fire' && Math.abs(b.y - z.y) < 2.5 && hyp(b.x - z.x, b.z - z.z) < Math.max(b.r, z.r));
+/* 燒掉：瓜肉、瓜皮一起化成一陣白煙 */
+function melonBurn(i) {
+  const z = GS.zones[i], n = Math.round(10 * FX.rate); for (let k = 0; k < n; k++) fx(0, z.x + rnd(-1.2, 1.2), z.y + 0.3, z.z + rnd(-1.2, 1.2), rnd(-0.8, 0.8), rnd(1.2, 2.8), rnd(-0.8, 0.8), rnd(0.7, 1.3), 0.7, 2.2, 0xf2f2f2, 0.5, 0, 0.8);
+  sfx('hiss', z.x, z.z, 0.7); if (z.own && z.own.isP) logMsg(L('你的西瓜給火燒掉了', 'Your watermelon burned up in the fire'), 'warn'); rmZone(i);
 }
 /* 瓜皮：有人踩中就滑倒，有車輾過就爛；用過的那一塊即時消失 */
 function rindTick(z) {
@@ -450,7 +458,7 @@ function updZones(dt) {
     const z = GS.zones[i]; z.t += dt; if (z.t >= z.dur) { if (z.keep) z.t = 1; else { rmZone(i); continue; } }
     if (z.off > GS.t) { if (z.mesh) z.mesh.visible = false; if (z.glow) z.glow.visible = false; continue; } else if (z.mesh && !z.mesh.visible) { z.mesh.visible = true; if (z.glow) z.glow.visible = true; }
     const k = Math.min(1, z.t * 2) * (z.keep ? 1 : Math.min(1, (z.dur - z.t) * 1.2)), near = !PL || (z.x - PL.x) * (z.x - PL.x) + (z.z - PL.z) * (z.z - PL.z) < far; z.em += dt * FX.rate * (near ? 1 : 0.3) * (z.env || 1);
-    if (z.type === 'melon') { const g = Math.min(1, z.t * 7) * Math.min(1, (z.dur - z.t) * 1.5); z.mesh.scale.setScalar(g); z.mesh.updateMatrix(); for (const q of z.rinds) { q.m.scale.setScalar(g); q.m.updateMatrix(); } rindTick(z); continue; }
+    if (z.type === 'melon') { if (melonInFire(z)) { melonBurn(i); continue; } const g = Math.min(1, z.t * 7) * Math.min(1, (z.dur - z.t) * 1.5); z.mesh.scale.setScalar(g); z.mesh.updateMatrix(); for (const q of z.rinds) { q.m.scale.setScalar(g); q.m.updateMatrix(); } rindTick(z); continue; }
     if (z.type === 'gas') ng++;
     if (z.type === 'fire') {
       /* 火：貼地一層又闊又亮的火（黃白色的芯），上面是竄得高的火舌（橙 → 紅），再加飄起來的火星和黑煙。地上的橙光一閃一閃。 */

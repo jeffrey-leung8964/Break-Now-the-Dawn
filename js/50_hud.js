@@ -410,7 +410,7 @@ function mainHTML() {
   const x = DLC.on; return '<h1><small>' + (x ? '黎明來到　20XX' : '光復香港　時代革命') + '</small>' + (x ? '美軍來了我帶路<em>Sir This Way</em>' : '黎明來到<em>Break Now the Dawn</em>') + '</h1><p class="sub">' + (x ? xl(XD.notice) : 'in memory of Hong Kong, 2019') + '</p>' +
     '<div class="row mn"><button class="btn go" data-a="go" data-v="op">' + L('開始對戰', 'PLAY') + '</button>' + edBtn() + '<button class="btn" data-a="train">' + L('訓練場', 'Training ground') + '</button><button class="btn" data-a="go" data-v="how">' + L('玩法與按鍵', 'How to play') + '</button><button class="btn" data-a="go" data-v="codex">' + L('圖鑑', 'Codex') + '</button><button class="btn" data-a="go" data-v="settings">' + L('設定', 'Settings') + '</button>' + fsBtn() + '<button class="btn" data-a="lang">' + (LANG === 'en' ? '中文' : 'English') + '</button></div>' +
     (DLC.err ? '<p class="merr">' + L('DLC 下載失敗。請檢查網絡，再按一次。', 'Could not download the DLC. Check your connection and press the button again.') + '</p>' : '') + (noKeys() ? '<p class="merr">' + L('這個遊戲要用鍵盤和滑鼠操作，請用電腦開啟。', 'This game needs a keyboard and a mouse. Please open it on a computer.') : '<p class="sub" style="margin-top:14px">' + L('第一次玩？先到訓練場，試試各個兵種、武器和車輛。', 'First time here? Try every class, weapon and vehicle on the training ground.')) + '</p>' +
-    '<p class="foot">v1.0.0　|　' + L('街道與建築輪廓：', 'Streets and building outlines: ') + '© OpenStreetMap contributors (ODbL) · OpenFreeMap · © OpenMapTiles　|　three.js r160 (MIT)' + (x ? '' : '　|　' + L('旗上的毛筆字：', 'Brush lettering on the flag: ') + 'Yuji Syuku (SIL OFL 1.1)') + '<br>' + L('黑洋紫荊旗：', 'Black bauhinia flag: ') + 'Jacky CTensd, Mrmw (CC BY-SA 4.0)　|　' + L('人物全屬虛構。', 'All characters are fictional.') + '</p>';
+    '<p class="foot">v1.0.1　|　' + L('街道與建築輪廓：', 'Streets and building outlines: ') + '© OpenStreetMap contributors (ODbL) · OpenFreeMap · © OpenMapTiles　|　three.js r160 (MIT)' + (x ? '' : '　|　' + L('旗上的毛筆字：', 'Brush lettering on the flag: ') + 'Yuji Syuku (SIL OFL 1.1)') + '<br>' + L('黑洋紫荊旗：', 'Black bauhinia flag: ') + 'Jacky CTensd, Mrmw (CC BY-SA 4.0)　|　' + L('人物全屬虛構。', 'All characters are fictional.') + '</p>';
 }
 function roleCard(r, on) { const R = ROLE[r], I = INFO[r]; return '<button class="card rc' + (on ? ' on' : '') + '" data-a="role" data-v="' + r + '"><h3><i style="background:#' + R.col.toString(16).padStart(6, '0') + '"></i>' + L(R.zh, R.en) + jobTag(R) + '</h3><p>' + esc(I.fl[LANG === 'en' ? 1 : 0]) + '</p><div class="kit">' + [R.prim, R.sec, R.tool].filter(Boolean).map(w => nm(WNAME, w)).join(L(' ＋ ', ' + ')) + '<br>' + (R.gear.length ? R.gear.map(k => nm(GNAME, k)).join(' · ') : R.x ? nm(GNAME, 'medkit') : L('沒有裝備，生命 ', 'No gear, health ') + R.hp) + '</div></button>'; }
 function uiShow(scr) {
@@ -428,7 +428,8 @@ function uiShow(scr) {
     h = '<h2>' + L('設定', 'SETTINGS') + '</h2><div class="doc">' + sl('sens', 0.2, 3, 0.1, '滑鼠靈敏度', 'Mouse sensitivity') + sl('fov', 60, 100, 1, '視野（FOV）', 'Field of view') + sl('vol', 0, 1, 0.05, '音量', 'Volume') +
       '<div class="opt"><label>' + L('畫質', 'Graphics') + '</label>' + gq.map(q => '<button class="btn sm' + (o.gfx === q[0] ? ' on' : '') + '" data-a="opt" data-k="gfx" data-v="' + q[0] + '">' + L(q[1], q[2]) + '</button>').join('') + '<span class="hint">' + L('自動：畫面不流暢時自動降低畫質，流暢後再調高。選「高」之後要重新載入頁面，才會啟用抗鋸齒。', 'Auto lowers the quality when the frame rate drops and raises it again once it is smooth. After choosing High, reload the page to turn on anti-aliasing.') + '</span></div>' +
       '<div class="opt"><label>' + L('顯示', 'Display') + '</label>' + fsBtn(true) + '<span class="hint">' + L('快捷鍵：Alt + Enter。', 'Shortcut: Alt + Enter. ') + (fsKeyLock() ? L('全螢幕時按 Esc 是暫停；長按 Esc 才退出全螢幕。', 'In fullscreen, Esc pauses; press and hold Esc to leave fullscreen.') : L('這個瀏覽器按 Esc 會同時退出全螢幕；按「繼續」會再次進入。', 'In this browser Esc also leaves fullscreen; pressing Resume enters it again.')) + '</span></div>' +
-      '<div class="opt"><label>' + L('其他', 'Other') + '</label>' + tg('fps', '顯示幀數', 'Show FPS') + tg('invertY', '反轉 Y 軸', 'Invert Y') + (DLC.on ? '' : tg('sway', '催淚煙暈眩', 'Tear-gas dizziness')) + '<button class="btn sm" data-a="lang">' + (en ? '中文' : 'English') + '</button></div>' +
+      '<div class="opt"><label>' + L('效果', 'Effects') + '</label>' + tg('blood', '濺血', 'Blood') + tg('arc', '投擲軌跡線', 'Throw trajectory') + (DLC.on ? '' : tg('sway', '催淚煙暈眩', 'Tear-gas dizziness')) + '</div>' +
+      '<div class="opt"><label>' + L('其他', 'Other') + '</label>' + tg('fps', '顯示幀數', 'Show FPS') + tg('invertY', '反轉 Y 軸', 'Invert Y') + '<button class="btn sm" data-a="lang">' + (en ? '中文' : 'English') + '</button></div>' +
       (DLC.on ? '' : '<div class="opt"><label>' + L('紀錄', 'Records') + '</label><button class="btn sm" data-a="wipe">' + L('清除所有紀錄', 'Erase all records') + '</button></div>') + '</div>' + back; }
   else if (scr === 'pause') h = '<h1 style="font-size:40px">' + L('暫停', 'PAUSED') + '</h1><p class="sub">' + (GS.op ? L(OPDEF.zh, cap1(OPDEF.enS)) : L(GS.map.zh, GS.map.en)) + (isTrain() ? '' : ' · ' + sideName(GS.side, GS.id) + ' · ' + L(DIFF.zh, DIFF.en)) + (GS.op ? ' · ' + ROMAN[GS.op.si] + ' ' + L(OPDEF.S[GS.op.si].zh, OPDEF.S[GS.op.si].en) : '') + '</p><div class="row"><button class="btn go" data-a="resume">' + L('繼續', 'RESUME') + '</button><button class="btn" data-a="go" data-v="how">' + L('玩法與按鍵', 'How to play') + '</button><button class="btn" data-a="go" data-v="codex">' + L('圖鑑', 'Codex') + '</button><button class="btn" data-a="go" data-v="settings">' + L('設定', 'Settings') + '</button>' + fsBtn() + (DLC.on ? xCalmBtn() : '') + '<button class="btn" data-a="restart">' + L('重新開始', 'Restart') + '</button><button class="btn" data-a="quit">' + (isTrain() ? L('離開訓練場', 'Leave training') : L('離開戰場', 'Leave')) + '</button></div>';
   else if (scr === 'result' && UI.res.op) h = opResultHTML(UI.res);
@@ -495,7 +496,7 @@ function howHTML() {
       '火與催淚煙相遇會一同消散：看到煙就擲火，看到火就放煙。',
       '水也可以滅火：水炮車的水柱沖到的火（汽油彈、燃燒的雜物）很快就熄。',
       '站在天橋或平台上，地面的火和煙傷不到你。',
-      '拋物線武器會在地上顯示落點圈。',
+      '拋物線武器會顯示飛行的軌跡（一串小點）和地上的落點圈；軌跡線可以在設定頁關掉。',
       '左下角的小地圖跟着你轉：你面向的一方永遠在上面，圓圈裡的 N 是北面。按 M 開大地圖。',
       '地圖上，沒有人開的車有車的圖示（對方基地那些要走近才看得見），己方的投石機有錘和扳手的圖示。'], [
       'Damage that the shield does not stop depends on where the hit lands. A hit to the torso wears down the vest first, then your health.',
@@ -507,7 +508,7 @@ function howHTML() {
       'Fire and tear gas cancel each other: see gas, throw fire; see fire, use gas.',
       'Water also puts out fire: Molotov flames and burning debris go out quickly when the water cannon\'s jet hits them.',
       'On a footbridge or a podium, fire and tear gas on the ground cannot reach you.',
-      'Any weapon that is fired or thrown in an arc shows a landing ring on the ground.',
+      'Any weapon that is fired or thrown in an arc shows its flight path as a line of dots, and a landing ring on the ground. The dotted line can be turned off in Settings.',
       'The minimap at the bottom left turns with you: whatever you are facing is always at the top, and the circled N is north. M opens the full map.',
       'On both maps, empty vehicles are marked with a car icon (the other side\'s appear only when you are close), and your side\'s catapult is marked with a hammer and wrench.'])) +
     '<h3>' + L('車輛', 'Vehicles') + '</h3>' + ul(L([
@@ -545,13 +546,13 @@ function howHTML() {
       '<b>重新部署</b>：倒下後約十秒重新部署，最初 ' + CFG.INVULN + ' 秒不會受傷。',
       '抗爭者的裝備較輕，普遍跑得比警察快；警方之中，只有速龍追得上。',
       '<b>北角之戰</b>：這一場是抗爭者對白衣人，兩邊都可以選；隨行的警察只有四個（64 人局八個）。白衣人沒有頭盔、面具和盾，但生命大約是其他人的兩倍，圍攻的加成對他們無效。',
-      '<b>瓜皮</b>：西瓜爆開後，瓜皮會留在地上。不論哪一方，踩中就滑倒，' + CFG.TRIP.t + ' 秒後才站得起來，躺在地上的時候一樣會被打中。',
+      '<b>瓜皮</b>：西瓜爆開後，瓜皮會留在地上。不論哪一方，踩中就滑倒，' + CFG.TRIP.t + ' 秒後才站得起來，躺在地上的時候一樣會被打中。火會把西瓜和瓜皮燒掉（汽油彈的火、燃燒的雜物都算）；催淚煙對它們沒有影響。',
       '<b>建造物</b>：每隊最多 ' + CFG.SIDE_CAP + ' 件；每建一件要等 ' + CFG.BUILD_CD + ' 秒。'], [
       '<b>Ganging up</b>: an officer hit by two different protesters within ten seconds takes 50% more damage from then on.',
       '<b>Redeploying</b>: you are back about ten seconds after going down, and cannot be hurt for the first ' + CFG.INVULN + ' s.',
       'Protesters carry lighter kit and are generally faster than police. Only the Raptors can keep up.',
       '<b>The Battle of North Point</b>: protesters against the white shirts, and you can play either. Only four police come with them (eight in a 64-player match). White shirts have no helmet, mask or shield, but about twice the health, and ganging up on them brings no bonus.',
-      '<b>Watermelon rinds</b>: when a melon bursts, it leaves rinds on the ground. Anyone who steps on one slips over, whichever side they are on, and takes ' + CFG.TRIP.t + ' s to get up. They can still be hit while they are down.',
+      '<b>Watermelon rinds</b>: when a melon bursts, it leaves rinds on the ground. Anyone who steps on one slips over, whichever side they are on, and takes ' + CFG.TRIP.t + ' s to get up. They can still be hit while they are down. Fire burns a melon and its rinds away, whether it is Molotov flames or burning debris. Tear gas does not affect them.',
       '<b>Structures</b>: ' + CFG.SIDE_CAP + ' per side, with a ' + CFG.BUILD_CD + ' s wait after each one.'])) +
     '<h3>' + L('難度', 'Difficulty') + '</h3>' + ul(Object.keys(CFG.DIFF).map(d => '<b>' + L(CFG.DIFF[d].zh, CFG.DIFF[d].en) + L('</b>：', '</b>: ') + L(CFG.DIFF[d].dz, CFG.DIFF[d].de)));
 }

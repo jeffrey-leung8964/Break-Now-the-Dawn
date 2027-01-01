@@ -177,7 +177,7 @@ const WDESC = {
   hammer:[['按住右鍵選擇建造物，對着地面按住左鍵建造。', '對着建造物按住 X 拆除。', '不能打人。要自衛，就換回扳手或者警棍。'], ['Hold the right mouse button to choose a structure. Point at the ground and hold the left mouse button to build it.', 'Hold X on a structure to dismantle it.', 'It cannot be used as a weapon. To defend yourself, switch back to the wrench or the baton.']],
   cane:[['又長又快，但每一下都不重。', '被打中的人會走慢一陣，想逃也逃不掉。'], ['It is long and fast, but each stroke does little damage.', 'Anyone it hits is slowed for a moment and cannot get away.']],
   machete:[['刀身短，要貼身才砍得到，但每一下都重。', '盾牌和雨傘擋得住，但會爛得很快。'], ['The blade is short, so you have to get close, but every blow does heavy damage.', 'A shield or an umbrella blocks it, but wears out quickly.']],
-  melon:[['按住蓄力，放手擲出；地上的圓圈是落點。', '落地爆開，附近的敵人會受傷。', '瓜皮會留在地上一陣：誰踩中誰滑倒，自己人也一樣。踩過的那一塊會消失。'], ['Hold to wind up and release to throw. The ring on the ground shows where it will land.', 'It bursts on landing and damages nearby enemies.', 'The rinds stay on the ground for a while. Anyone can slip on a rind, including you and your teammates. Each rind works only once.']],
+  melon:[['按住蓄力，放手擲出；地上的圓圈是落點。', '落地爆開，附近的敵人會受傷。', '瓜皮會留在地上一陣：誰踩中誰滑倒，自己人也一樣。踩過的那一塊會消失。', '落在火裡就燒掉，瓜皮也不會留下；催淚煙對它沒有影響。'], ['Hold to wind up and release to throw. The ring on the ground shows where it will land.', 'It bursts on landing and damages nearby enemies.', 'The rinds stay on the ground for a while. Anyone can slip on a rind, including you and your teammates. Each rind works only once.', 'A melon that lands in fire burns up and leaves no rinds. Tear gas does not affect it.']],
   melonknife:[['本來是切西瓜用的。', '有人衝到面前才拿出來。'], ['It was made for cutting melons.', 'It only comes out when someone gets too close.']],
   rubber:[['按 R 逐發裝填。', '裝到一半也可以開火。', '打在盾牌和雨傘上特別重：打中五發就能打爛一塊路牌。'], ['Press R to reload one round at a time.', 'You can fire before the magazine is full.', 'Rubber rounds are especially effective against shields and umbrellas. It takes five hits to break a road sign.']],
   bow:[['按住左鍵拉弓，拉滿後放開左鍵射箭。', '未拉滿就放手，箭又慢又無力。', '放箭之後要先搭好下一支箭，才拉得動弓。'], ['Hold the left mouse button to draw the bow. Release it at full draw.', 'An arrow released before full draw is slow and weak.', 'After each shot you must nock the next arrow before you can draw again.']],
@@ -394,7 +394,7 @@ const SAVE_KEY = 'breaknowthedawn.v1';
 const SB_SKY = ['map', 'day', 'dusk', 'night'], SB_SIZE = [0.5, 1, 1.5, 2], SB_PACE = [0.6, 1, 2, 0];          // 沙盒模式可選的天色、每一方的人數倍數、每個據點時限的倍數（0＝不限時）
 const SAVE = { best:{},                         // 最佳成績：每張地圖、每個陣營各一項
                rate:{},                         // 最佳評分（0 至 100）：每張地圖、每種模式、每個陣營各一項
-               opt:{ sens:1, fov:78, vol:0.6, lang:'zh', diff:'normal', invertY:false, sway:true, gfx:'auto', fps:false, opMap:'', op64:false,
+               opt:{ sens:1, fov:78, vol:0.6, lang:'zh', diff:'normal', invertY:false, sway:true, blood:true, arc:true, gfx:'auto', fps:false, opMap:'', op64:false,
                      sbGoal:'map', sbSky:'map', sbPace:1, sbProt:1, sbPol:1, sbAmmo:false, sbGod:false, sbBuild:false, sbCalm:false, sbVeh:false },      // sb 開頭的是沙盒模式的規則
                gq:{ lv:-1, badN:{} } };      // 自動畫質上次停在哪一級：下次開遊戲直接由那一級開始，不用再由頭試一次
 /* 存檔裡的最佳評分：只收數字，一律收窄到 0 至 100 的整數 */

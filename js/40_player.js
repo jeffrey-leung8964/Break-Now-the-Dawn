@@ -7,7 +7,7 @@ const CAM = { ang: 0, pitch: 0, third: false, kick: 0, ads: 0, dead: 0, menuT: 0
 const GCAM = { jet: [1.3, 0.95, 0, 34], mg: [1.0, 0.5, 14, 22, 0.24], cannon: [0.5, 0.95, 18, 14, 0.36] };
 /* 車上的視角，按 V 輪流換：0 第三人稱 → 1 武器（有炮塔的車才有）→ 2 第一人稱（有車廂的車才有，見 CAB）。按住右鍵一律是武器視角 */
 const vehView = v => v.gun && IN.rmb && v.drv === PL ? 1 : CAM.vw === 1 && !v.gun ? 0 : CAM.vw === 2 && !CAB[v.kind] ? 1 : CAM.vw;
-const BLD = { sel: null, list: [], open: false, wx: 0, wy: 0, hi: -1, hold: 0, eHold: 0, kHold: 0, ctx: null, ghost: {}, ring: null, cpRing: null, opRings: null, key: '', spot: null, why: null, lock: null, whyT: 0 };
+const BLD = { sel: null, list: [], open: false, wx: 0, wy: 0, hi: -1, hold: 0, eHold: 0, kHold: 0, ctx: null, ghost: {}, ring: null, arc: null, cpRing: null, opRings: null, key: '', spot: null, why: null, lock: null, whyT: 0 };
 const ADS_FOV = { rubber: 24, teargas: 10, pepperball: 18, firework: 12, bow: 16, slingshot: 13 };
 const DKEYS = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0', 'Minus', 'KeyZ', 'KeyX', 'KeyC', 'KeyV'], DKEYL = '1234567890-ZXCV';          // 倒地畫面選兵種的按鍵和寫在畫面上的字：訓練場所有兵種加起來有十五個，數字不夠用，接着用左手邊最下一行的字母
 const deployRoles = () => isTrain() ? Object.keys(ROLE).filter(r => !!ROLE[r].x === DLC.on) : ROLES_OF(PL.side, GS.id);
@@ -70,7 +70,7 @@ function deadKey(c) {
   else if (c === 'KeyA' || c === 'ArrowLeft' || c === 'KeyD' || c === 'ArrowRight') { const o = spawnOptions(ROLE[u.roleNext || u.role].side), n = o.length; if (n > 1) { let i = Math.min(u.spawnSel, n - 1); for (let k = 0; k < n; k++) { i = (i + (c === 'KeyA' || c === 'ArrowLeft' ? n - 1 : 1)) % n; if (o[i].ok) break; } u.spawnSel = i; UI.deadDirty = true; sfx('ui', u.x, u.z); } }
   else if ((c === 'Space' || c === 'Enter') && isTrain()) u.respT = 0;
 }
-function onPlayerSpawn() { IN.lmbEdge = false; CAM.ang = PL.ang; CAM.pitch = 0; CAM.kick = 0; CAM.ads = 0; CAM.swT = 0; BLD.hold = BLD.eHold = BLD.kHold = 0; BLD.lock = null; closeWheel(false); UI.deadDirty = true; if (isTrain() && GS.hostile) GS.train.redo = true; }          // 倒地之前按下而未打出的那一下，不帶到重新部署之後
+function onPlayerSpawn() { IN.lmbEdge = false; CAM.ang = PL.ang; CAM.pitch = 0; CAM.kick = 0; CAM.ads = 0; CAM.swT = 0; CAM.gasT = -9; CAM.sick = 0; BLD.hold = BLD.eHold = BLD.kHold = 0; BLD.lock = null; BLD.whyT = 0; closeWheel(false); UI.deadDirty = true; if (isTrain() && GS.hostile) GS.train.redo = true; }          // 倒地之前按下而未打出的那一下、催淚煙的暈眩，都不帶到重新部署之後。gasT、whyT 記的是遊戲時間，新的一局由零再數，留着就會在同一個時間無故發作
 /* 按數字鍵拿出來的東西：主武器、副武器，第三件是工兵的錘子，或者 20XX 兵種的近戰武器；20XX 還有第四件，手榴彈 */
 const slotsOf = u => { const R = ROLE[u.role]; return [R.prim, R.sec, R.mel || R.tool, R.nade].filter(Boolean); };
 /* 按住 G 隨時可以擲出去的那一件（沒有就是 null） */
@@ -229,11 +229,47 @@ function cataAim(b) {             // 俯仰決定射程
   const W = CFG.W.cracker, th = clamp(0.36 + CAM.pitch * 0.9, 0.1, 0.78), R = W.speed * W.speed * Math.sin(2 * th) / W.grav, x = b.x + Math.cos(b.ang) * R, z = b.z + Math.sin(b.ang) * R; if (!inWorld(x, z)) return null;
   return [x, floorAt(x, z, b.y + 3), z];
 }
-/* 拋物線武器的落點 */
-function lobPoint(wn) {
-  const W = CFG.W[wn], d = aimDir(PL); let x = PL.x + d[0] * 0.5, y = eyeY(PL) - 0.08 + d[1] * 0.5, z = PL.z + d[2] * 0.5, vx = d[0] * W.speed, vy = d[1] * W.speed, vz = d[2] * W.speed; const h = 0.04;
-  for (let k = 0; k < 130; k++) { vy -= W.grav * h; const nx = x + vx * h, ny = y + vy * h, nz = z + vz * h; if (!inWorld(nx, nz) || solidAt(nx, ny, nz)) return [x, floorAt(x, z, y + 0.6), z]; x = nx; y = ny; z = nz; }
+/* 拋物線的飛行物現在放出去會怎樣飛：由 (x, y, z) 以速度 (vx, vy, vz) 出發，和 updProjs 同一條算式——每幀 1/60 秒，一幀飛過半米以上就分成幾小步——
+   碰到牆、地面、擋飛行物的建造物、車為止（人不算：他們會走開）。
+   LOB.p＝每一幀開始時的位置（x、y、z 連續排），最後一點是碰到東西之前的位置；LOB.n＝點數；LOB.at＝落點（落在哪一點的地面）。
+   回傳 LOB.at；7 秒內甚麼都沒有碰到（飛行物到時自己消失）就回傳 null */
+const LOB = { p: new Float32Array(3 * 421), n: 0, at: [0, 0, 0] };
+function lobFly(x, y, z, vx, vy, vz, g) {
+  const P = LOB.p, dt = 1 / 60; LOB.n = 0;
+  for (let k = 0; k < 420; k++) { P[k * 3] = x; P[k * 3 + 1] = y; P[k * 3 + 2] = z; LOB.n = k + 1; const n = Math.max(1, Math.ceil(hyp3(vx, vy, vz) * dt / 0.5)), h = dt / n;
+    for (let s = 0; s < n; s++) { vy -= g * h; const nx = x + vx * h, ny = y + vy * h, nz = z + vz * h;
+      if (!inWorld(nx, nz) || solidAt((x + nx) / 2, (y + ny) / 2, (z + nz) / 2) || solidAt(nx, ny, nz) || projBarr(nx, ny, nz) || projVeh(nx, ny, nz)) {
+        if (s) { P[LOB.n * 3] = x; P[LOB.n * 3 + 1] = y; P[LOB.n * 3 + 2] = z; LOB.n++; } LOB.at[0] = x; LOB.at[1] = floorAt(x, z, y + 0.6); LOB.at[2] = z; return LOB.at; }
+      x = nx; y = ny; z = nz; } }
   return null;
+}
+/* 玩家手上的拋物線武器現在放手：由眼睛前面出發（貼着牆就近一點，和 fireW 一樣）。20XX 的手榴彈會彈、會滾，引信燒完才爆：那一種由 xNadePath 算 */
+function lobPath(wn) {
+  const W = CFG.W[wn], u = PL, d = aimDir(u); if (W.fuse) return xNadePath(u, wn, d);
+  const y0 = eyeY(u) - 0.08, f = rayHit(u.x, y0, u.z, d[0], d[1], d[2], 0.5) < 0.5 || solidAt(u.x + d[0] * 0.5, y0 + d[1] * 0.5, u.z + d[2] * 0.5) ? 0.2 : 0.5;
+  return lobFly(u.x + d[0] * f, y0 + d[1] * f, u.z + d[2] * f, d[0] * W.speed, d[1] * W.speed, d[2] * W.speed, W.grav);
+}
+/* 投石機瞄着 p 現在發射：爆竹由叉頂出發，仰角和 cataFire 用同一條算式。打不到那一點（太遠、太高）就沒有軌跡，回傳 null */
+function cataPath(b, p) {
+  const W = CFG.W.cracker, sx = b.x + Math.cos(b.ang) * CATA.fx, sy = b.y + CATA.fy, sz = b.z + Math.sin(b.ang) * CATA.fx, dx = p[0] - sx, dz = p[2] - sz, d = hyp(dx, dz) || 1, th = ballistic(d, p[1] - sy, W.speed, W.grav, false); LOB.n = 0; if (th === null) return null;
+  const c = Math.cos(th) * W.speed / d; return lobFly(sx, sy, sz, dx * c, Math.sin(th) * W.speed, dz * c, W.grav);
+}
+/* 把 LOB 的軌跡畫成一串小圓點，每一點是一塊面向鏡頭的小圓片，越遠越大一點，看上去大小差不多。
+   手擲的（hand = 1）由眼睛前面出發，第一人稱看過去整條軌跡會疊成畫面正中的一條直線；所以頭一段由手邊（右下方）畫起，在 ARC.blend 之內彎回真正的軌跡，後半段和落點分毫不差。投石機的（hand = 0）照實畫。
+   離手 ARC.from 米之後才開始；點與點在畫面上相隔 ARC.step（畫面高度的幾分之幾），遠處不會擠成一條實線；最多 ARC.n 點 */
+const ARC = { n: 96, k: 8, from: 0.8, step: 0.021, hand: [0.2, -0.17], blend: [3, 9], c: [], s: [] }; for (let j = 0; j < ARC.k; j++) { ARC.c.push(Math.cos(j / ARC.k * TAU)); ARC.s.push(Math.sin(j / ARC.k * TAU)); }
+const _av = new THREE.Vector3();
+function lobDots(hand) {
+  const m = BLD.arc, P = LOB.p, n = LOB.n, A = m.geometry.attributes.position.array, cam = G3.camera, e = cam.matrixWorld.elements, c = cam.position, K = ARC.k, hx = ARC.hand[0] * hand, hy = ARC.hand[1] * hand; let len = 0;
+  for (let k = 1; k < n; k++) len += hyp3(P[k * 3] - P[k * 3 - 3], P[k * 3 + 1] - P[k * 3 - 2], P[k * 3 + 2] - P[k * 3 - 1]);
+  const D = clamp(len * 0.45, ARC.blend[0], ARC.blend[1]); let run = 0, q = 0, lx = 9, ly = 9;
+  for (let k = 1; k < n && q < ARC.n; k++) { const x0 = P[k * 3 - 3], y0 = P[k * 3 - 2], z0 = P[k * 3 - 1], dx = P[k * 3] - x0, dy = P[k * 3 + 1] - y0, dz = P[k * 3 + 2] - z0, l = hyp3(dx, dy, dz);
+    for (let i = 1; i <= 3 && q < ARC.n; i++) { const t = i / 3, s = run + l * t; if (s < ARC.from) continue; const w = 1 - sstep(s, 0, D), ox = hx * w, oy = hy * w, x = x0 + dx * t + e[0] * ox + e[4] * oy, y = y0 + dy * t + e[1] * ox + e[5] * oy, z = z0 + dz * t + e[2] * ox + e[6] * oy;
+      _av.set(x, y, z).project(cam); const sx = _av.x * cam.aspect * 0.5, sy = _av.y * 0.5; if (_av.z > 1 || hyp(sx - lx, sy - ly) < ARC.step) continue; lx = sx; ly = sy;
+      const r = 0.007 + 0.0062 * hyp3(x - c.x, y - c.y, z - c.z); let o = q * (K + 1) * 3; A[o] = x; A[o + 1] = y; A[o + 2] = z;
+      for (let j = 0; j < K; j++) { const a = ARC.c[j] * r, b = ARC.s[j] * r; o += 3; A[o] = x + e[0] * a + e[4] * b; A[o + 1] = y + e[1] * a + e[5] * b; A[o + 2] = z + e[2] * a + e[6] * b; } q++; }
+    run += l; }
+  m.geometry.setDrawRange(0, q * K * 3); m.geometry.attributes.position.needsUpdate = true; m.visible = q > 0;
 }
 
 /* ---------- 鏡頭 ---------- */
@@ -313,6 +349,7 @@ function menuCamera(dt) {              // 選單背景：繞着戰場慢慢飛
 
 /* ---------- 畫動態物件 ---------- */
 const _fm = new THREE.Matrix4(), _FIX = new THREE.Matrix4().set(0, 0, 1, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 0, 1);       // 模型座標（+X 前、+Z 右）→ 鏡頭座標（−Z 前、+X 右）
+/* 第一人稱手上的東西。畫進另一組池（FPP，見 13_models.js），景物畫完才畫，所以伸到鏡頭前面一米多的傘、長槍、木棍不會插進面前的牆、路障和車 */
 function drawFP() {
   const u = PL, a = _an, ads = CAM.ads, k = clamp(u.spd / 6, 0, 1) * (1 - ads * 0.85);
   _fm.copy(G3.camera.matrixWorld).multiply(_FIX); setRootM(_fm);
@@ -320,7 +357,7 @@ function drawFP() {
   a.bx = Math.sin(u.walk) * k * 0.013; a.by = -Math.abs(Math.cos(u.walk)) * k * 0.011 - CAM.swT / 0.26 * 0.24 - CAM.land * 0.04 - (u.busy > 0 ? 0.05 : 0);
   a.sx = -CAM.sx * (1 - ads * 0.6); a.sy = CAM.sy * (1 - ads * 0.6);
   setAim(0, 0, 0, 0); _sR[0] = 0.1; _sR[1] = -0.26; _sR[2] = 0.2; _sL[0] = 0.1; _sL[1] = -0.26; _sL[2] = -0.2;
-  drawHeld(u, true, a);
+  FPP.on = true; drawHeld(u, true, a); FPP.on = false;
 }
 /* 水柱：空中的水（見 jetTick）逐粒連成一條永遠面向鏡頭的帶子，兩邊漸漸變淡，離炮口越久越粗、越散；外面再有一層更闊、更淡的水氣。
    編號相連的才連起來：中間有人擋住、或者停過水，就是兩截。每條水柱一個網格（JETS），每一幀重寫頂點 */
@@ -349,13 +386,19 @@ function drawJet(v, m) {
     for (let e = 0; e < 4; e++) { const o = (e < 2 ? i - 1 : i) * 10, t = W[o + 4], w = (0.11 + Math.min(0.6, t * 0.26)) * (y ? 1.5 : 3.4) * (e & 1 ? 1 : -1), q = k * 4 + e; P[q * 3] = W[o] + W[o + 7] * w; P[q * 3 + 1] = W[o + 1] + W[o + 8] * w; P[q * 3 + 2] = W[o + 2] + W[o + 9] * w; U[q * 2] = e & 1; U[q * 2 + 1] = W[o + 3] * 0.21; K[q * 4] = K[q * 4 + 1] = K[q * 4 + 2] = 1; K[q * 4 + 3] = W[o + 5] * (y ? 1 - Math.min(0.4, t * 0.2) : 0.25); } k++; }
   m.geometry.setDrawRange(0, k * 6); A.position.needsUpdate = A.uv.needsUpdate = A.color.needsUpdate = true; m.visible = k > 0;
 }
+/* 第一人稱的鏡頭是不是在 u 的身體裡面。按他的朝向量：身後到背脊、身前到伸出去的手和武器、左右到兩邊手臂，高度由腳到頭頂 */
+function camInside(u, V, px, py, pz) {
+  if (py < u.y - 0.2 || py > u.y + hitTop(u) + 0.1) return false; const dx = px - V.x, dz = pz - V.z, c = Math.cos(u.ang), s = Math.sin(u.ang), f = dx * c + dz * s;
+  return f > -0.38 && f < 0.55 && Math.abs(dz * c - dx * s) < 0.42;
+}
 function drawWorldObjects() {
-  poolsBegin(); blobBegin(); const S = POOL.ball, lens = DLC.on && xLens(PL) >= 0.5, fp = PL && PL.alive && (!CAM.third || lens) && !PL.veh && !PL.cata && !(GS.x && GS.x.view), px = G3.camera.position.x, pz = G3.camera.position.z, lit = !!WD.lit;
+  poolsBegin(); blobBegin(); const S = POOL.ball, lens = DLC.on && xLens(PL) >= 0.5, fp = PL && PL.alive && (!CAM.third || lens) && !PL.veh && !PL.cata && !(GS.x && GS.x.view), px = G3.camera.position.x, py = G3.camera.position.y, pz = G3.camera.position.z, lit = !!WD.lit;
   for (let u$i = 0, u$a = GS.units, u; (u = u$a[u$i]); u$i++) {
     if (u.veh) continue;
     if (u === PL && (fp || (u.cata && CAM.cfp))) continue; if (!u.alive && u.deadT > 6) continue;
     const d = Math.abs(u.x - px) + Math.abs(u.z - pz); if (d > 420) continue;
     const V = u === PL ? u : unitView(u);
+    if (fp && u !== PL && u.alive && u.side === PL.side && d < 2 && camInside(u, V, px, py, pz)) continue;          // 同一方的人玩家可以直接穿過去（見 separate）：鏡頭在他的身體裡面就不畫，否則滿畫面都是模型的內側。對方的人會把玩家擋開，照常畫
     lod(d < (SH.uHi.value ? 55 : 14) || (lens && xInLens(u))); if (lit) _tint = litAt(u.x, u.y, u.z); drawUnit(u); _tint = 1; if (d < 90) castAdd(u, V.x, u.y, V.z);
     if (u.alive && u !== PL && mate(u, PL.side)) { if (DLC.on) xMarker(u, markK(d)); else drawMarker(u, PL.side === 'pol' ? 0x4aa3ff : 0xf2c230, markK(d)); }
   }
@@ -374,26 +417,33 @@ function drawWorldObjects() {
   lod(true); if (CAM.cab && PL.veh) drawDriver(); else if (fp && !lens && !GS.visit && !(PL.trip > 0)) { if (lit) _tint = litAt(PL.x, PL.y, PL.z); drawFP(); _tint = 1; }
   poolsEnd(); blobEnd();
 }
-/* 落點圈、建造預覽、佔領點地標 */
+/* 一圈小圓點（平放在 XY 平面，和 RingGeometry 一樣）：n 點排在半徑 r 的圓上，每點半徑 w */
+function dotRing(n, r, w) {
+  const p = [], ix = [], K = 10; for (let i = 0; i < n; i++) { const a = i / n * TAU, cx = Math.cos(a) * r, cy = Math.sin(a) * r, b = p.length / 3; p.push(cx, cy, 0); for (let j = 0; j < K; j++) { const t = j / K * TAU; p.push(cx + Math.cos(t) * w, cy + Math.sin(t) * w, 0); ix.push(b, b + 1 + j, b + 1 + (j + 1) % K); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); return g;
+}
+/* 落點圈、拋物線的軌跡、建造預覽、佔領點地標 */
 function initAids() {
   jetMesh();          // 先建好一條，着色器就會在開局前編譯（見 prewarm）
-  const ring = new THREE.Mesh(new THREE.RingGeometry(0.9, 1, 28), new THREE.MeshBasicMaterial({ color: 0xf2c230, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -8 }));
+  const ring = new THREE.Mesh(dotRing(24, 0.95, 0.05), new THREE.MeshBasicMaterial({ color: 0xf2c230, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -8 }));
   ring.rotation.x = -Math.PI / 2; ring.visible = false; G3.scene.add(ring); BLD.ring = ring;
+  { const N = ARC.n, K = ARC.k, g = new THREE.BufferGeometry(), ix = []; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * (K + 1) * 3), 3).setUsage(THREE.DynamicDrawUsage)); for (let i = 0; i < N; i++) { const b = i * (K + 1); for (let j = 0; j < K; j++) ix.push(b, b + 1 + j, b + 1 + (j + 1) % K); } g.setIndex(ix); g.setDrawRange(0, 0);          /* 軌跡的小圓點：共用一個網格，每幀改頂點（見 lobDots）；材質的設定和落點圈一樣，用同一套着色器 */
+    const m = BLD.arc = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xf2c230, transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false })); m.frustumCulled = false; m.visible = false; G3.scene.add(m); }
   const cr = new THREE.Mesh(new THREE.RingGeometry(0.985, 1, 64), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -7, polygonOffsetUnits: -7 }));
   cr.rotation.x = -Math.PI / 2; cr.visible = false; G3.scene.add(cr); BLD.cpRing = cr;
   // 汽油彈燒焦的地面：所有火場共用一個材質和一個圓形。如果每個火場各建一份、燒完就銷毀，最後一份銷毀時著色器程式也會一併刪掉，下一個汽油彈落地又要重新編譯，畫面會頓一下
   G3.mat.scorch = new THREE.MeshBasicMaterial({ color: 0x1a1512, transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 }); G3.discGeo = new THREE.CircleGeometry(1, 14);
   G3.mat.ghostOk = new THREE.MeshBasicMaterial({ color: 0x6fdc8c, transparent: true, opacity: 0.45, depthWrite: false }); G3.mat.ghostBad = new THREE.MeshBasicMaterial({ color: 0xff5a4d, transparent: true, opacity: 0.4, depthWrite: false });
 }
-function hideAids() { if (BLD.ring) BLD.ring.visible = BLD.cpRing.visible = false; if (BLD.opRings) for (const r of BLD.opRings) r.visible = false; for (const k in BLD.ghost) BLD.ghost[k].visible = false; }
+function hideAids() { if (BLD.ring) BLD.ring.visible = BLD.arc.visible = BLD.cpRing.visible = false; if (BLD.opRings) for (const r of BLD.opRings) r.visible = false; for (const k in BLD.ghost) BLD.ghost[k].visible = false; }
 function aidsTick() {
-  const u = PL, ring = BLD.ring; ring.visible = false; UI.lob = false;
+  const u = PL, ring = BLD.ring; ring.visible = BLD.arc.visible = false; UI.lob = false;
   for (const k in BLD.ghost) BLD.ghost[k].visible = false;
   const cr = BLD.cpRing, cp = GS.op ? null : GS.D.cp; cr.visible = !!cp; if (GS.op) opRings(); else if (BLD.opRings && BLD.opRings[0].visible) for (const r of BLD.opRings) r.visible = false; if (cp) { cr.position.set(cp.x, GS.cpY + 0.15, cp.z); cr.scale.setScalar(cp.r); cr.material.color.setHex(GS.att > 0 ? (GS.def > 0 ? 0xff5a4d : (GS.D.attacker === 'pol' ? 0x4aa3ff : 0xf2c230)) : 0xffffff); }
   if (!u.alive || u.veh || GS.over) return;
-  if (u.cata) { const p = cataAim(u.cata); if (p) { ring.visible = true; ring.position.set(p[0], p[1] + 0.12, p[2]); ring.scale.setScalar(CFG.W.cracker.aoe); UI.lob = true; } return; }
+  if (u.cata) { const p = cataAim(u.cata); if (p) { const at = cataPath(u.cata, p) || p; ring.visible = true; ring.position.set(at[0], at[1] + 0.12, at[2]); ring.scale.setScalar(CFG.W.cracker.aoe); UI.lob = true; if (SAVE.opt.arc && LOB.n) lobDots(0); } return; }          // 圓圈在算出來的落點：中途給牆、車擋住，就在擋住的地方
   const wn = u.cur, W = CFG.W[wn];
-  if (W && W.arc && (!W.cut || u.wind > 0) && u.w[wn] && (!W.mag || u.w[wn].mag > 0) && CAM.swT <= 0) { const p = lobPoint(wn); if (p) { ring.visible = true; ring.position.set(p[0], p[1] + 0.12, p[2]); ring.scale.setScalar(W.zr || 0.7); UI.lob = true; } }
+  if (W && W.arc && (!W.cut || u.wind > 0) && u.w[wn] && (!W.mag || u.w[wn].mag > 0) && CAM.swT <= 0) { const p = lobPath(wn); if (p) { ring.visible = true; ring.position.set(p[0], p[1] + 0.12, p[2]); ring.scale.setScalar(W.zr || 0.7); UI.lob = true; } if (SAVE.opt.arc) lobDots(1); }
   const s = BLD.spot; if (s && BLD.sel && !BLD.open) { const key = BLD.sel === 'rally' ? 'rally_' + u.side : BLD.sel; let g = BLD.ghost[key]; if (!g) { g = BLD.ghost[key] = barrMesh(key, true); g.castShadow = false; g.receiveShadow = false; g.matrixAutoUpdate = true; G3.scene.add(g); }
     g.material = BLD.why ? G3.mat.ghostBad : G3.mat.ghostOk; g.visible = true; g.position.set(s[0], floorAt(s[0], s[1], u.y) + 0.03, s[1]); g.rotation.y = -s[2]; }
 }

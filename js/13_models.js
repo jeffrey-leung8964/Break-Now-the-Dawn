@@ -129,12 +129,23 @@ function initPools() {
   const hm = softMat({ vertexColors: true, side: THREE.DoubleSide }); for (const k of HEAD_KIT) POOL[k] = mk(headGeo(k), 40, k === 'visor' ? new THREE.MeshLambertMaterial({ transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide }) : hm, k === 'visor' ? 5 : 0);
   POOL.smoke = mk(softGeo(0.42, 0.4, 0.4), 12, clear(0.62), 6); POOL.glassR = mk(lensGeo(), 40, clear(0.36), 6); POOL.paneR = mk(lensGeo(), 2, clear(0.2), 30);
 }
-function poolsBegin() { for (const k in POOL) POOL[k].count = 0; }
-function poolsEnd() { for (const k in POOL) { const m = POOL[k]; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; } }
+/* 第一人稱手上的東西另有一組池（FPP）：形狀、材質和原來的那個池一樣，只放在第 FP_LAYER 層。renderWorld 畫完景物之後清掉深度，再單獨畫這一層，
+   所以自己手上的武器、盾、傘永遠在景物前面，不會給面前的牆、路障、車遮去一截。FPP.on 期間 _put 改放進這一組；每種池第一次在第一人稱用到才建 */
+const FP_LAYER = 4, FPP = { on: false, n: 0, list: [] };
+function fpPool(w) {
+  const n = Math.min(w.userData.cap, 160), f = new THREE.InstancedMesh(w.geometry, w.material, n); f.renderOrder = w.renderOrder; f.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  f.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3); f.instanceColor.setUsage(THREE.DynamicDrawUsage);
+  f.frustumCulled = false; f.castShadow = f.receiveShadow = false; f.count = 0; f.userData.cap = n; f.layers.set(FP_LAYER); G3.scene.add(f); FPP.list.push(f); return w.userData.fp = f;
+}
+function poolsBegin() { for (const k in POOL) POOL[k].count = 0; for (const f of FPP.list) f.count = 0; FPP.on = false; }
+function poolsEnd() {
+  for (const k in POOL) { const m = POOL[k]; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }
+  FPP.n = 0; for (const f of FPP.list) { f.visible = f.count > 0; if (f.visible) { FPP.n += f.count; f.instanceMatrix.needsUpdate = true; f.instanceColor.needsUpdate = true; } }
+}
 function setRoot(x, y, z, a, pitch, roll) { _pe.set(roll || 0, -a, pitch || 0, 'YXZ'); _pq.setFromEuler(_pe); _ROOT.compose(_pv.set(x, y, z), _pq, _ps.set(1, 1, 1)); }
 function setRootM(m) { _ROOT.copy(m); }
 let _tint = 1;                          // 實例顏色的亮度係數：人站在有燈的室內時 > 1（見 litAt）
-function _put(mesh, hex) { const i = mesh.count; _pm.premultiply(_ROOT).toArray(mesh.instanceMatrix.array, i * 16); let c = _colC.get(hex); if (!c) { _pc.setHex(hex); c = [_pc.r, _pc.g, _pc.b]; _colC.set(hex, c); }
+function _put(mesh, hex) { if (FPP.on) { mesh = mesh.userData.fp || fpPool(mesh); if (mesh.count >= mesh.userData.cap) return; } const i = mesh.count; _pm.premultiply(_ROOT).toArray(mesh.instanceMatrix.array, i * 16); let c = _colC.get(hex); if (!c) { _pc.setHex(hex); c = [_pc.r, _pc.g, _pc.b]; _colC.set(hex, c); }
   const a = mesh.instanceColor.array, k = _tint; a[i * 3] = c[0] * k; a[i * 3 + 1] = c[1] * k; a[i * 3 + 2] = c[2] * k; mesh.count = i + 1; }
 /* 一塊：local = T(p)·R(rx,ry,rz)·T(o)·S(s) */
 function P(mesh, px, py, pz, rx, ry, rz, ox, oy, oz, sx, sy, sz, hex) {
@@ -339,7 +350,7 @@ function drawBlocker(F, bk, frac, id, fp) {
     FB(F, 0.07, -0.007, 0, 0.012, 0.396, 0.084, 0xf4f2ea); FBR(F, 0.07, 0.191, 0.0625, 0.012, 0.088, 0.2, 0xf4f2ea, 0.785, 0, 0); FBR(F, 0.07, 0.191, -0.0625, 0.012, 0.088, 0.2, 0xf4f2ea, -0.785, 0, 0);
     FB(F, 0.03, -0.34, 0, 0.035, 0.34, 0.035, 0x8f9498); }
   else if (bk === 'umbrella') { FBR(F, 0.5, 0, 0, 1.12, 0.3, 1.12, BROLLY[id % 8], 0, 0, -Math.PI / 2, POOL.cone); FB(F, 0.3, 0, 0, 0.62, 0.02, 0.02, 0x8a9096, POOL.rod); FB(F, -0.02, -0.03, 0, 0.034, 0.1, 0.034, 0x2b2018, POOL.limb);
-    if (fp) for (let k = 0; k < 8; k++) { const a = (k + 0.5) / 8 * TAU, c = Math.cos(a), q = Math.sin(a); SEG(fpt(F, 0.62, 0, 0, _t3), fpt(F, 0.352, c * 0.55, q * 0.55, _t4), 0.007, 0.007, 0x4a4f55); SEG(fpt(F, 0.33, 0, 0, _t3), fpt(F, 0.475, c * 0.3, q * 0.3, _t4), 0.006, 0.006, 0x4a4f55); } }          // 自己撐着的時候看得見傘骨
+    if (fp) for (let k = 0; k < 8; k++) { const a = k / 8 * TAU, c = Math.cos(a), q = Math.sin(a); SEG(fpt(F, 0.62, 0, 0, _t3), fpt(F, 0.352, c * 0.55, q * 0.55, _t4), 0.007, 0.007, 0x4a4f55); SEG(fpt(F, 0.33, 0, 0, _t3), fpt(F, 0.475, c * 0.3, q * 0.3, _t4), 0.006, 0.006, 0x4a4f55); } }          // 自己撐着的時候看得見傘骨：八條，各貼着傘面的一條邊（傘面是八角錐，邊在 45° 的倍數）
   fpt(F, 0, 0, 0, _gL);
 }
 
@@ -532,7 +543,7 @@ function drawUnit(u, top) {
   const sp = clamp(V.spd / 5, 0, 1.3), busy = u.busy > 0, air = alive && !u.onG, healing = alive && u.heal > 0;
   const W3 = u.look, K = garbOf(u), cloth = W3 ? 0xf0eee7 : K.cloth, legC = W3 ? W3.leg : K.leg, skin = W3 ? W3.skin : pol ? 0xd6a47c : SKINS[(u.id | 0) % 4], fore = W3 ? skin : K.fore, slv = W3 && W3.bare ? skin : cloth, cm = K.camo ? POOL[K.camo] : undefined, kit = K.kit;          // cm＝迷彩布；kit＝軍人身上和頭上的裝備（20XX）；W3＝北角的白衣人：白色短袖上衣、牛仔褲或深色長褲；bare＝背心和短褲。slv＝衣袖
   const ph = V.walk, crouch = Math.max(busy ? 0.34 : healing ? 0.2 : (u.guard ? 0.1 : 0), 0.42 * ck), bob = alive ? Math.abs(Math.sin(ph)) * Math.min(1, sp) * 0.035 : 0, py = 0.93 - crouch - bob;
-  const bowK = alive && !busy && !healing && (u.cur || R.prim) === 'bow' ? ease(Math.max(u.aimK || 0, Math.min(1, (u.draw || 0) * 5))) : 0, tw = -1.05 * bowK, tc = Math.cos(tw), ts = Math.sin(tw);          // 弓箭手瞄準時側身：左肩向前、右肩向後
+  const bowK = alive && !busy && !healing && (u.cur || R.prim) === 'bow' ? ease(Math.max(u.aimK || 0, Math.min(1, (u.draw || 0) * 5))) : 0, tw = -1.05 * bowK - (alive && !busy && !healing && WCLASS[u.cur || R.prim] === 'tube' ? 0.45 : 0), tc = Math.cos(tw), ts = Math.sin(tw);          // 弓箭手瞄準時側身：左肩向前、右肩向後；扛着火箭筒的也側身，雙手才在胸前握得到握把
   const lean = !alive ? 0 : busy ? -0.5 : healing ? -0.3 : -(0.04 + Math.min(1.2, sp) * 0.12) - (u.guard ? 0.12 : 0) - 0.2 * ck;
   /* 腿：腳掌沿移動方向前後擺，抬腳時膝蓋自然彎曲 */
   if (!top) {

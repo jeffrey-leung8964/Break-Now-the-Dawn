@@ -110,10 +110,10 @@ function initGfx(canvas) {
     else GQ.lv = /SwiftShader|llvmpipe|Basic Render|Mali|Adreno|PowerVR|Intel(?!.*Arc)/i.test(name) ? 2 : 1; } catch (e) {}
   const sc = G3.scene = new THREE.Scene(); sc.fog = new THREE.Fog(0xcdd5d8, 100, 760);
   G3.camera = new THREE.PerspectiveCamera(SAVE.opt.fov, 1, 0.07, 3200); G3.camera.rotation.order = 'YXZ'; sc.add(G3.camera);
-  G3.hemi = new THREE.HemisphereLight(0xffffff, 0x888888, 2); sc.add(G3.hemi);
+  G3.hemi = new THREE.HemisphereLight(0xffffff, 0x888888, 2); G3.hemi.layers.enable(FP_LAYER); sc.add(G3.hemi);
   /* 水面着色用的一組數值（材質見 11_build.js）：時間、天頂和天邊的顏色、太陽的顏色和方向、離岸距離的貼圖、它覆蓋的範圍（西北角和大小，米）、範圍以外是否一律當作離岸很遠 */
   G3.water = { t: { value: 0 }, top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sun: { value: new THREE.Color() }, dir: { value: new THREE.Vector3(0, 1, 0) }, shore: { value: null }, org: { value: new THREE.Vector2() }, ext: { value: new THREE.Vector2(1, 1) }, edge: { value: 0 } };
-  const sun = G3.sun = new THREE.DirectionalLight(0xffffff, 2.6); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
+  const sun = G3.sun = new THREE.DirectionalLight(0xffffff, 2.6); sun.layers.enable(FP_LAYER); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);          // 兩盞燈都照到第一人稱那一層（見 renderWorld）
   const c = sun.shadow.camera; c.left = c.bottom = -125; c.right = c.top = 125; c.near = 10; c.far = 700; sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.35; sc.add(sun, sun.target);
   SH.uNoise.value = noiseTex(); SH.uNoise.value.minFilter = THREE.LinearMipmapLinearFilter; SH.uNoise.value.generateMipmaps = true;
   /* 天空：一個跟着鏡頭走的大球，按望向的方向查全景圖。兩種天色過渡的時候兩張圖混合；加一點點雜訊，漸變才不會有一級級的色帶 */
@@ -141,6 +141,12 @@ function applyQuality() {
 /* 「部署中…」的遮罩後面做：把場景裡所有材質的著色器一次過編好，再先畫掉第一幀（上載模型和貼圖、畫陰影貼圖）。
    不這樣做的話，瀏覽器要到「第一次看見」某樣東西才臨時編譯——開打後第一次轉身、第一次有人擲汽油彈、第一次打開建造輪盤，畫面都會頓一下。
    G3.warm 是一組永遠不顯示的小方塊，每種材質各一個：就算這張地圖一開始沒有用到某種材質，它的著色器也會預先編好。 */
+/* 畫一幀。景物先畫；第一人稱手上的東西在另一層（FPP，見 13_models.js），清掉深度之後再畫，蓋在所有景物上面。
+   場景的背景是純色，three.js 每次 render 都會按 autoClear* 清一次畫面：第二次只清深度，顏色留着 */
+function renderWorld() {
+  const r = G3.renderer, c = G3.camera; r.render(G3.scene, c); if (!FPP.n) return;
+  const m = c.layers.mask, a = r.info.autoReset; c.layers.set(FP_LAYER); r.autoClearColor = false; r.info.autoReset = false; r.render(G3.scene, c); r.info.autoReset = a; r.autoClearColor = true; c.layers.mask = m;
+}
 function prewarm() {
   if (!G3.warm) { const g = new THREE.BoxGeometry(0.02, 0.02, 0.02); g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3));
     G3.warm = new THREE.Group(); G3.warm.visible = false; G3.warm.position.set(0, -500, 0); G3.scene.add(G3.warm); G3.warmGeo = g; G3.warmSeen = new Set(); }
@@ -212,7 +218,8 @@ function blobAdd(x, y, z, sx, sz, ang) { const b = G3.blob, i = b.count; if (i >
 function blobEnd() { G3.blob.instanceMatrix.needsUpdate = G3.cast.instanceMatrix.needsUpdate = true; }
 
 /* ---------- 地上的血跡 ----------
-   全部是一個實例網格，每一點一個貼着地面的方格，跟着地面的斜度；乾了變暗，STAIN.life 秒後淡走。滿了就由最舊的一點開始換 */
+   全部是一個實例網格，每一點一個貼着地面的方格，跟着地面的斜度；乾了變暗，STAIN.life 秒後淡走。滿了就由最舊的一點開始換。
+   設定頁關了「濺血」（SAVE.opt.blood）就不濺、不留血跡，已經在地上的也收起（見 fxDraw） */
 const STAIN = { max: 128, life: 70, i: 0, g: null, m: null };
 function stainInit() {
   const N = STAIN.max, q = new THREE.PlaneGeometry(1, 1), g = STAIN.g = new THREE.InstancedBufferGeometry(); g.index = q.index; g.setAttribute('position', q.attributes.position); g.setAttribute('uv', q.attributes.uv);
@@ -227,12 +234,12 @@ function stainInit() {
 }
 /* 在 (x, z) 的地面濺一點，y＝由哪個高度向下找地面 */
 function stainAdd(x, z, y, size) {
-  if (!inWorld(x, z)) return; const f = floorAt(x, z, y); if (y - f > 2.5) return; const sl = (x1, z1, x0, z0) => { const s = (floorAt(x1, z1, f + 0.3) - floorAt(x0, z0, f + 0.3)) / 0.5; return Math.abs(s) > 0.5 ? 0 : s; }, i = STAIN.i, a = STAIN.g.attributes, n = i % STAIN.max;
+  if (!SAVE.opt.blood || !inWorld(x, z)) return; const f = floorAt(x, z, y); if (y - f > 2.5) return; const sl = (x1, z1, x0, z0) => { const s = (floorAt(x1, z1, f + 0.3) - floorAt(x0, z0, f + 0.3)) / 0.5; return Math.abs(s) > 0.5 ? 0 : s; }, i = STAIN.i, a = STAIN.g.attributes, n = i % STAIN.max;
   a.ofs.setXYZ(n, x, f + 0.03, z); a.shp.setXYZW(n, size, rnd(0, TAU), sl(x + 0.25, z, x - 0.25, z), sl(x, z + 0.25, x, z - 0.25)); a.tim.setXY(n, GS.t, (Math.random() * 4) | 0); a.ofs.needsUpdate = a.shp.needsUpdate = a.tim.needsUpdate = true;
-  STAIN.i++; STAIN.g.instanceCount = Math.min(STAIN.max, STAIN.i); STAIN.m.visible = true;
+  STAIN.i++; STAIN.g.instanceCount = Math.min(STAIN.max, STAIN.i);
 }
 /* 換場：粒子和血跡全部清走 */
-function fxClear() { FX.n = 0; STAIN.i = 0; STAIN.g.instanceCount = 0; STAIN.m.visible = false; }
+function fxClear() { FX.n = 0; STAIN.i = 0; STAIN.g.instanceCount = 0; }
 
 /* ---------- 粒子：煙、火、塵、水 ---------- */
 const FX = { max: 1300, cap: 1300, n: 0, rate: 1 };
@@ -271,7 +278,7 @@ function fxUpdate(dt, minY) {              // minY：只推進這個高度以上
   }
 }
 function fxDraw() {
-  STAIN.mat.uniforms.now.value = GS.t;
+  STAIN.mat.uniforms.now.value = GS.t; STAIN.m.visible = SAVE.opt.blood && STAIN.i > 0;
   const cam = G3.camera, e = cam.matrixWorldInverse.elements, n = FX.n, ord = FX.ord, dep = FX.dep, X = FX.x;
   for (let i = 0; i < n; i++) { ord[i] = i; dep[i] = e[2] * X[i * 3] + e[6] * X[i * 3 + 1] + e[10] * X[i * 3 + 2]; }
   const idx = ord.subarray(0, n); if (n > 1) idx.sort((a, b) => dep[a] - dep[b]);
@@ -294,8 +301,9 @@ function fxFirework(x, y, z) {
   for (let k = 0; k < 5; k++) fx(0, x + rnd(-1, 1), y + rnd(0, 1), z + rnd(-1, 1), rnd(-0.6, 0.6), rnd(0.4, 1.2), rnd(-0.6, 0.6), rnd(1.2, 2.2), 0.8, 2.6, 0xcfcac0, 0.35, 0, 1);
 }
 function fxDust(x, y, z, hex, n) { n = Math.max(1, Math.round((n || 5) * FX.rate)); for (let k = 0; k < n; k++) fx(0, x, y, z, rnd(-1.2, 1.2), rnd(0.3, 1.8), rnd(-1.2, 1.2), rnd(0.4, 0.9), 0.15, rnd(0.7, 1.3), hex || 0xb9b3a4, 0.5, 2, 2); }
-/* 身體中招：一小團紅霧，血珠順着打過來的方向（dx, dz）濺出，落在身後的地上 */
+/* 身體中招：一小團紅霧，血珠順着打過來的方向（dx, dz）濺出，落在身後的地上。關了「濺血」就只揚起一小團灰白的塵 */
 function fxBlood(x, y, z, n, dx = 0, dz = 0) {
+  if (!SAVE.opt.blood) { fxDust(x, y, z, 0xe6e2d8, n); return; }
   for (let k = 0; k < 2; k++) fx(0, x, y, z, dx * rnd(0.4, 1.6) + rnd(-0.4, 0.4), rnd(0, 0.5), dz * rnd(0.4, 1.6) + rnd(-0.4, 0.4), rnd(0.26, 0.42), 0.3, rnd(0.85, 1.2), 0xa81212, 0.9, 0.6, 2.5);
   for (let k = 0, m = Math.max(4, Math.round(n * 5 * FX.rate)); k < m; k++) { const v = rnd(0.3, 3.8), q = rnd(0.08, 0.2); fx(0, x, y, z, dx * v + rnd(-1.3, 1.3), rnd(0.4, 3), dz * v + rnd(-1.3, 1.3), rnd(0.42, 0.8), q, q * 0.7, k % 3 ? 0x930b0b : 0xc41a1a, 1.97, 9.8, 0.5); }
   if (Math.random() < 0.75) { const d = rnd(0.2, 1.1); stainAdd(x + dx * d + rnd(-0.35, 0.35), z + dz * d + rnd(-0.35, 0.35), y, rnd(0.4, 0.8)); }

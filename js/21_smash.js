@@ -29,12 +29,12 @@ function vehShove(v, C, c, s, mv) {
   if (GS.t > v.shT) { v.shT = GS.t + 0.45; sfx('clank', q.x, q.z, 0.7); fxSpark((fx0 + q.x) / 2, q.y + 0.4, (fz0 + q.z) / 2, 0xffe3a6, 4); fxDust(q.x, q.y + 0.3, q.z, 0x8d8a84, 3); }
   return true;
 }
-/* 以每秒 sp 米撞上另一部車：對方也受損（自己人的不算），給撞得沿車身的方向移一下。回傳對方分擔幾成衝力：雙方一樣重是 0.5，對方較輕就多過 0.5（自己不會彈回來），沒有撞到車是 0 */
+/* 以每秒 sp 米撞上另一部車：對方也受損（自己人的不算），給撞得沿車身的方向移一下——坦克只有另一部坦克撞得動。回傳對方分擔幾成衝力：雙方一樣重是 0.5，對方較輕就多過 0.5（自己不會彈回來），沒有撞到車是 0 */
 function vehRam(v, C, sp) {
   const sg = v.spd < 0 ? -1 : 1, c = Math.cos(v.ang) * sg, s = Math.sin(v.ang) * sg, m = C.hard ? 5 : heavyVeh(C) ? 1.8 : 1;
   for (const o of GS.vehs) { const O = CFG.VEH[o.kind]; if (o === v || o.dead || Math.abs(o.y - v.y) > 2 || hyp(o.x - v.x, o.z - v.z) > C.len + O.len) continue;
     if (![-0.9, -0.45, 0, 0.45, 0.9].some(w => { const l = vehLocal(o, v.x + c * (C.len / 2 + 0.3) - s * w * C.wid / 2, v.z + s * (C.len / 2 + 0.3) + c * w * C.wid / 2); return Math.abs(l[0]) < O.len / 2 + 0.15 && Math.abs(l[1]) < O.wid / 2 + 0.15; })) continue;
-    const n = O.hard ? 5 : heavyVeh(O) ? 1.8 : 1, k = m / (m + n), fresh = o.bump < 0.2; o.spd += sp * (Math.cos(o.ang) * c + Math.sin(o.ang) * s) * k * 0.7; o.bump = 0.4; fxSpark(v.x + c * C.len / 2, v.y + 0.7, v.z + s * C.len / 2); if (fresh && (o.own === 'civ' || o.side !== v.side)) hurtVeh(o, sp * 8 * k, v.drv);
+    const n = O.hard ? 5 : heavyVeh(O) ? 1.8 : 1, k = m / (m + n), fresh = o.bump < 0.2; if (!O.hard || C.hard) o.spd += sp * (Math.cos(o.ang) * c + Math.sin(o.ang) * s) * k * 0.7; o.bump = 0.4; fxSpark(v.x + c * C.len / 2, v.y + 0.7, v.z + s * C.len / 2); if (fresh && (o.own === 'civ' || o.side !== v.side)) hurtVeh(o, sp * 8 * k, v.drv);
     return k; }
   return 0;
 }

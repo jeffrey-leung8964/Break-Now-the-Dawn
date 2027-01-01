@@ -17,7 +17,7 @@ function renderFrame(dt) {
   else { codexLeave();
     if (GS.on) { cameraTick(dt); aidsTick(); drawWorldObjects(); if (!UI.screen) hudTick(dt); }
     else { menuCamera(dt); poolsBegin(); poolsEnd(); blobBegin(); blobEnd(); } }
-  G3.water.t.value = (G3.water.t.value + dt) % (20 * Math.PI); fxDraw(); G3.renderer.render(G3.scene, G3.camera);
+  G3.water.t.value = (G3.water.t.value + dt) % (20 * Math.PI); fxDraw(); renderWorld();
 }
 function frame(t) {
   requestAnimationFrame(frame); const real = Math.min(0.25, Math.max(0.001, (t - _last) / 1000)); _last = t; qualityTick(real);
@@ -34,7 +34,7 @@ function boot(testing = false) {
       start(map, side, role, opt) { GS.auto = !!(opt && opt.auto); newMatch(map, side, role, Object.assign({ diff: 'normal', big: false }, opt || {})); uiShow(null); UI.paused = false; if (GS.auto) { PL.isP = false; PL.ai = mkAi(); aiReset(PL); } return { units: GS.units.length, vehs: GS.vehs.length, route: GS.route.length }; },
       run(sec, dt) { dt = dt || 1 / 30; const n = Math.round(sec / dt), t0 = performance.now(); for (let i = 0; i < n; i++) { simulate(dt); fxUpdate(dt); } return { ms: Math.round(performance.now() - t0), t: +GS.t.toFixed(1), ko: GS.ko, cap: +GS.cap.toFixed(1), tLeft: Math.round(GS.tLeft), over: GS.over, win: GS.win, alive: GS.units.filter(u => u.alive).length, projs: GS.projs.length, zones: GS.zones.length, barrs: GS.barrs.map(b => b.type).join(','), vehs: GS.vehs.map(v => v.kind + (v.dead ? 'X' : '') + ':' + Math.round(v.x) + ',' + Math.round(v.z)).join(' '), pl: [Math.round(PL.x), +PL.y.toFixed(1), Math.round(PL.z), PL.alive, Math.round(PL.hp)] }; },
       frame(dt) { renderFrame(dt || 0.016); return G3.renderer.info.render.calls; },
-      cam(x, y, z, tx, ty, tz) { G3.camera.position.set(x, y, z); G3.camera.lookAt(tx, ty, tz); G3.camera.updateMatrixWorld(); G3.sky.position.copy(G3.camera.position); sunFollow(tx, ty, tz); aidsTick(); drawWorldObjects(); fxDraw(); G3.renderer.render(G3.scene, G3.camera); },
+      cam(x, y, z, tx, ty, tz) { G3.camera.position.set(x, y, z); G3.camera.lookAt(tx, ty, tz); G3.camera.updateMatrixWorld(); G3.sky.position.copy(G3.camera.position); sunFollow(tx, ty, tz); aidsTick(); drawWorldObjects(); fxDraw(); renderWorld(); },
       ev(code) { return (0, eval)(code); } }; }
   else requestAnimationFrame(frame);
 }

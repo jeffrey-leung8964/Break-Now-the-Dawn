@@ -1,7 +1,8 @@
 /* ==========================================================================
    20XX 坦克：輾車、輾過路上的擺設（擺設怎樣塌見 js/21_smash.js）
    ========================================================================== */
-/* 坦克輾車：沒有裝甲的車（自己一方的除外）擋不住坦克，壓成一堆廢鐵留在原地，車上的人當場死亡；燒剩的空殼也一樣 */
+/* 坦克輾車：沒有裝甲的車（自己一方的除外）擋不住坦克，壓成一堆廢鐵留在原地，車上的人當場死亡；燒剩的空殼也一樣。
+   壓的是坦克開過去的那一頭：車在行進方向的前面，貼着車頭就算；在後面的要真的給車身蓋住才算。車撞上一部停着的坦克，只是一般的撞車 */
 const xSoft = (v, o) => CFG.VEH[o.kind].soft && (o.side !== v.side || isTrain());
 /* 美軍坦克的 AI 司機：車頭前面 28 米之內、駛得到的警車（格式和 aiRamTarget 的目標一樣） */
 function xPrey(v) {
@@ -14,7 +15,7 @@ function xUnder(v, x, z, ang, len, wid, pad) {
 }
 function xRoll(v, dt) {
   const jolt = () => { v.spd *= 0.75; v.bump = 0.3; if (v.drv && v.drv.isP) GS.shake = Math.max(GS.shake, 0.5); };
-  for (const o of GS.vehs) { if (o === v || o.dead || Math.abs(o.y - v.y) > 2 || hyp(o.x - v.x, o.z - v.z) > 9 || !xSoft(v, o)) continue; const C = CFG.VEH[o.kind]; if (!xUnder(v, o.x, o.z, o.ang, C.len, C.wid, 0.3)) continue; o.flat = true; hurtVeh(o, 1e9, v.drv); jolt(); }
+  for (const o of GS.vehs) { if (o === v || o.dead || Math.abs(o.y - v.y) > 2 || hyp(o.x - v.x, o.z - v.z) > 9 || !xSoft(v, o)) continue; const C = CFG.VEH[o.kind], front = vehLocal(v, o.x, o.z)[0] * v.spd > 0; if (!xUnder(v, o.x, o.z, o.ang, C.len, C.wid, front ? 0.3 : -0.3)) continue; o.flat = true; hurtVeh(o, 1e9, v.drv); jolt(); }
   for (const b of GS.barrs) { if (!b.soft || Math.abs(b.y - v.y) > 2 || !xUnder(v, b.x, b.z, b.ang + Math.PI / 2, (b.hl + b.r) * 2, b.r * 2, 0.3)) continue; if (!b.flat) { b.flat = true; xCrush(b.x, b.y, b.z); jolt(); } xPress(b, v, dt); }
   const d = v.spd < 0 ? -1 : 1, dx = Math.cos(v.ang) * d, dz = Math.sin(v.ang) * d; frailNear(v.x, v.z, 8, f => { if (!frailOn(v, f)) return; frailBreak(f, dx, dz, v); v.spd *= FRAIL[f.k].drag; if (v.drv && v.drv.isP) GS.shake = Math.max(GS.shake, FRAIL[f.k].jolt); });
 }
