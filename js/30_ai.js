@@ -45,7 +45,7 @@ function aiSetupMatch(next) {
 function mkAi() {
   return { tgt: null, see: false, scanT: 0, react: 0, stuckT: 0, stuckN: 0, lx: 0, lz: 0, jamN: 0, jx: 0, jz: 0, sideT: 0, sideA: 0, post: null, job: null, path: null, pathX: 1e9, pathZ: 0, pathT: 0, pathFail: 0, pi: 0, backT: 0,
     strafe: 1, strafeT: 0, push: false, regroup: false, regT: 0, allies: 0, chase: 26, spot: null, spotT: 0, waitT: 0, sx: 0, sz: 0,
-    gasT: 0, hold: null, lastSeen: -9, coneT: 0, gx: 0, gz: 0, gk: 0, fd: 1e9, nearD: 1e9, vt: null, bash: null, tb: null, oi: 0, hop: 0, jT: 0, jOn: false, detF: null, detX: 0, detZ: 0, detY: 0, detT: 0, cr: false, crT: 0, pepS: 0, pepT: 0, pepBy: null,
+    gasT: 0, medT: 0, hold: null, lastSeen: -9, coneT: 0, gx: 0, gz: 0, gk: 0, fd: 1e9, nearD: 1e9, vt: null, bash: null, tb: null, oi: 0, hop: 0, jT: 0, jOn: false, detF: null, detX: 0, detZ: 0, detY: 0, detT: 0, cr: false, crT: 0, pepS: 0, pepT: 0, pepBy: null,
     dT: 0, dOut: false, dRev: 0, dRevS: 0, dStuck: 0, dTry: 0, dScan: 0, dTgt: null, dOff: 0, dSide: 1, dSideT: 0, dJam: false, dHot: false, dX: 0, dZ: 0, dHold: 0, dPx: 0, dPz: 0, dPt: 0, dgS: 0, dFv: null, dIdle: 0, clrT: 0, bN: 0, bT: 0, go: false, goT: 0, van: false };            // d 開頭的是開車時用的；最後五項是 20XX 的：這一輪點射剩幾發、幾時可以再開火、正在躍進還是停下來開火、到幾時、是不是前鋒
 }
 function aiReset(u) {
@@ -53,7 +53,7 @@ function aiReset(u) {
   if (GS.rallyJob && GS.rallyJob[u.side] === u) GS.rallyJob[u.side] = null;
   Object.assign(A, { tgt: null, see: false, scanT: Math.random() * 0.4, react: 0, stuckT: 0, stuckN: 0, lx: u.x, lz: u.z, jamN: 0, jx: u.x, jz: u.z, sideT: 0, sideA: 0, post: null, job: null, path: null, pathX: 1e9, pathZ: 0, pathT: 0, pathFail: 0, pi: 0, backT: 0,
     strafe: Math.random() < 0.5 ? -1 : 1, strafeT: rnd(0.5, 1.5), push: false, regroup: false, regT: 0, allies: 0, chase: 26, spot: null, spotT: 0, waitT: 0, sx: 0, sz: 0,
-    gasT: rnd(2, 6), hold: null, lastSeen: -9, coneT: rnd(0.6, 1.5), gx: 0, gz: 0, gk: 0, fd: 1e9, nearD: 1e9, vt: null, bash: null, tb: null, hop: 0, detF: null, cr: false, crT: 0, clrT: 0, pepS: 0, pepT: 0, pepBy: null, go: true, goT: 0, van: Math.random() < 0.68 });
+    gasT: rnd(2, 6), medT: 0, hold: null, lastSeen: -9, coneT: rnd(0.6, 1.5), gx: 0, gz: 0, gk: 0, fd: 1e9, nearD: 1e9, vt: null, bash: null, tb: null, hop: 0, detF: null, cr: false, crT: 0, clrT: 0, pepS: 0, pepT: 0, pepBy: null, go: true, goT: 0, van: Math.random() < 0.68 });
   if (GS.D.cp && u.side !== GS.D.attacker) A.post = pickPost(u);
 }
 function pickPost(u) {
@@ -645,9 +645,9 @@ function aiTick(u, dt) {
   if (!hz) for (let b$i = 0, b$a = GS.barrs, b; (b = b$a[b$i]); b$i++) if (b.type === 'fire' && Math.abs(b.y - u.y) < 2 && hyp(b.x - u.x, b.z - u.z) < b.r + 0.5) { hz = b; break; }
   if (hz) { if (u.heal > 0) medStop(u); const dx = u.x - hz.x, dz = u.z - hz.z, d = hyp(dx, dz) || 1; aiGoTo(u, u.x + dx / d * 4, u.z + dz / d * 4, 1.25); if (seeT) aiAttack(u, t, td, dt); aiSteer(u, dt, seeT); return; }
   if (aiDodge(u)) { if (u.heal > 0) medStop(u); if (seeT) aiAttack(u, t, td, dt); aiSteer(u, dt, seeT); return; }
-  /* 急救包：受了傷、看不到敵人、敵人也不在附近，就停下來包紮；途中有敵人逼近就放棄，先應戰 */
+  /* 急救包：受了傷、敵人不在附近，就停下來包紮——看得見敵人的話，要有一陣子沒有捱打才包；途中有敵人逼近就放棄，先應戰 */
   if (u.heal > 0) { if (seeT && td < 12) medStop(u); else { unitPhys(u, 0, 0, dt); return; } }
-  else if (u.med > 0 && u.hp <= CFG.MED.aiHp * maxHp(u) && !seeT && A.nearD > CFG.MED.aiFar && GS.t - u.lastHurt > 1.2 && !A.job && u.onG) { if (!medStart(u)) { unitPhys(u, 0, 0, dt); return; } }
+  else if (u.med > 0 && u.hp <= CFG.MED.aiHp * maxHp(u) && A.nearD > CFG.MED.aiFar && td > CFG.MED.aiFar && GS.t - u.lastHurt > (seeT ? CFG.MED.aiLull : 1.2) && GS.t >= A.medT && !A.job && u.onG) { if (!medStart(u)) { A.medT = GS.t + CFG.MED.aiRetry; unitPhys(u, 0, 0, dt); return; } }
   const arm = aiArm(R), melee = isMelee(u), W = CFG.W[arm]; let moved = false;
   /* 敵方出生點在視線內：優先打掉。近戰的衝過去打一下；遠程的直接開火（身邊五米內有敵人時先自保） */
   const tb = A.tb && GS.barrs.includes(A.tb) ? A.tb : (A.tb = null);

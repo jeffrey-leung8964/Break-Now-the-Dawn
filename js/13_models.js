@@ -114,20 +114,21 @@ const HEAD_GEO = {
   tail(b) { const k = lin(0x15110e), k2 = lin(0x37302a), P = [[-0.122, -0.026, 0], [-0.158, -0.046, 0], [-0.17, -0.1, 0], [-0.156, -0.165, 0]], w = [0.017, 0.029, 0.026, 0.008]; HEAD_GEO.hair(b); for (let i = 0; i < 3; i++) b.rod(P[i], P[i + 1], w[i], 10, i ? k2 : k, w[i + 1], k); b.rod([-0.128, -0.029, 0], [-0.14, -0.036, 0], 0.024, 10, lin(0x8e2430)); }
 };
 const HEAD_KIT = ['helm', 'tac', 'hat', 'pmask', 'hmask', 'bmask', 'gog', 'hood', 'hair', 'tail', 'visor'], HGEO = {}, headGeo = k => { if (!HGEO[k]) { const b = new Batch(); HEAD_GEO[k](b); HGEO[k] = b.geo(); } return HGEO[k]; };
+/* 各個池的容量：預留給最多人的場面（沙盒每方 96 人，全部在鏡頭附近、全部畫精細模型）；平時用不到兩成，所以每幀只上傳用到的一段（見 poolSend） */
 function initPools() {
   const mat = new THREE.MeshLambertMaterial({ flatShading: true });
   const clear = o => new THREE.MeshLambertMaterial({ flatShading: true, transparent: true, opacity: o, depthWrite: false });
   const mk = (geo, n, mt, ro) => { const m = new THREE.InstancedMesh(geo, mt || mat, n); if (ro) m.renderOrder = ro; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3); m.instanceColor.setUsage(THREE.DynamicDrawUsage);
     m.frustumCulled = false; m.castShadow = false; m.receiveShadow = false; m.count = 0; m.userData.cap = n; G3.scene.add(m); return m; };
-  POOL.box = mk(new THREE.BoxGeometry(1, 1, 1), 5200);
-  POOL.ball = mk(new THREE.IcosahedronGeometry(0.5, 1), 420);
-  POOL.cone = mk(new THREE.ConeGeometry(0.5, 1, 8, 1, true), 200, new THREE.MeshLambertMaterial({ flatShading: true, side: THREE.DoubleSide }));          // 傘面
-  POOL.melon = mk(melonGeo(), 48, new THREE.MeshLambertMaterial({ flatShading: true, vertexColors: true }));
-  POOL.glass = mk(new THREE.BoxGeometry(1, 1, 1), 260, clear(0.36), 6); POOL.pane = mk(new THREE.BoxGeometry(1, 1, 1), 12, clear(0.2), 30);
-  const sm = softMat(); POOL.soft = mk(softGeo(0.27, 0.17, 0.27), 1700, sm); POOL.limb = mk(softGeo(0.4, 0.13, 0.4), 900, sm); POOL.rod = mk(softGeo(0.03, 0.42, 0.42), 420, sm); POOL.orb = mk(new THREE.SphereGeometry(0.5, 16, 11), 420, sm); lod(true);
-  const hm = softMat({ vertexColors: true, side: THREE.DoubleSide }); for (const k of HEAD_KIT) POOL[k] = mk(headGeo(k), 40, k === 'visor' ? new THREE.MeshLambertMaterial({ transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide }) : hm, k === 'visor' ? 5 : 0);
-  POOL.smoke = mk(softGeo(0.42, 0.4, 0.4), 12, clear(0.62), 6); POOL.glassR = mk(lensGeo(), 40, clear(0.36), 6); POOL.paneR = mk(lensGeo(), 2, clear(0.2), 30);
+  POOL.box = mk(new THREE.BoxGeometry(1, 1, 1), 14000);
+  POOL.ball = mk(new THREE.IcosahedronGeometry(0.5, 1), 1200);
+  POOL.cone = mk(new THREE.ConeGeometry(0.5, 1, 8, 1, true), 600, new THREE.MeshLambertMaterial({ flatShading: true, side: THREE.DoubleSide }));          // 傘面
+  POOL.melon = mk(melonGeo(), 144, new THREE.MeshLambertMaterial({ flatShading: true, vertexColors: true }));
+  POOL.glass = mk(new THREE.BoxGeometry(1, 1, 1), 780, clear(0.36), 6); POOL.pane = mk(new THREE.BoxGeometry(1, 1, 1), 12, clear(0.2), 30);
+  const sm = softMat(); POOL.soft = mk(softGeo(0.27, 0.17, 0.27), 7200, sm); POOL.limb = mk(softGeo(0.4, 0.13, 0.4), 3000, sm); POOL.rod = mk(softGeo(0.03, 0.42, 0.42), 1300, sm); POOL.orb = mk(new THREE.SphereGeometry(0.5, 16, 11), 1300, sm); lod(true);
+  const hm = softMat({ vertexColors: true, side: THREE.DoubleSide }); for (const k of HEAD_KIT) POOL[k] = mk(headGeo(k), 200, k === 'visor' ? new THREE.MeshLambertMaterial({ transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide }) : hm, k === 'visor' ? 5 : 0);
+  POOL.smoke = mk(softGeo(0.42, 0.4, 0.4), 40, clear(0.62), 6); POOL.glassR = mk(lensGeo(), 320, clear(0.36), 6); POOL.paneR = mk(lensGeo(), 2, clear(0.2), 30);
 }
 /* 第一人稱手上的東西另有一組池（FPP）：形狀、材質和原來的那個池一樣，只放在第 FP_LAYER 層。renderWorld 畫完景物之後清掉深度，再單獨畫這一層，
    所以自己手上的武器、盾、傘永遠在景物前面，不會給面前的牆、路障、車遮去一截。FPP.on 期間 _put 改放進這一組；每種池第一次在第一人稱用到才建 */
@@ -138,32 +139,38 @@ function fpPool(w) {
   f.frustumCulled = false; f.castShadow = f.receiveShadow = false; f.count = 0; f.userData.cap = n; f.layers.set(FP_LAYER); G3.scene.add(f); FPP.list.push(f); return w.userData.fp = f;
 }
 function poolsBegin() { for (const k in POOL) POOL[k].count = 0; for (const f of FPP.list) f.count = 0; FPP.on = false; }
+/* 把這一幀放進池裡的那一段（頭 count 個）送上顯示卡；空的池不用送 */
+function poolSend(m) {
+  const n = m.count, a = m.instanceMatrix, c = m.instanceColor; if (!n) return;
+  a.clearUpdateRanges(); a.addUpdateRange(0, n * 16); a.needsUpdate = true; c.clearUpdateRanges(); c.addUpdateRange(0, n * 3); c.needsUpdate = true;
+}
 function poolsEnd() {
-  for (const k in POOL) { const m = POOL[k]; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }
-  FPP.n = 0; for (const f of FPP.list) { f.visible = f.count > 0; if (f.visible) { FPP.n += f.count; f.instanceMatrix.needsUpdate = true; f.instanceColor.needsUpdate = true; } }
+  for (const k in POOL) poolSend(POOL[k]);
+  FPP.n = 0; for (const f of FPP.list) { f.visible = f.count > 0; FPP.n += f.count; poolSend(f); }
 }
 function setRoot(x, y, z, a, pitch, roll) { _pe.set(roll || 0, -a, pitch || 0, 'YXZ'); _pq.setFromEuler(_pe); _ROOT.compose(_pv.set(x, y, z), _pq, _ps.set(1, 1, 1)); }
 function setRootM(m) { _ROOT.copy(m); }
 let _tint = 1;                          // 實例顏色的亮度係數：人站在有燈的室內時 > 1（見 litAt）
-function _put(mesh, hex) { if (FPP.on) { mesh = mesh.userData.fp || fpPool(mesh); if (mesh.count >= mesh.userData.cap) return; } const i = mesh.count; _pm.premultiply(_ROOT).toArray(mesh.instanceMatrix.array, i * 16); let c = _colC.get(hex); if (!c) { _pc.setHex(hex); c = [_pc.r, _pc.g, _pc.b]; _colC.set(hex, c); }
+function _put(mesh, hex) { if (FPP.on) mesh = mesh.userData.fp || fpPool(mesh); const i = mesh.count; if (i >= mesh.userData.cap) return;          // 池滿了就不畫。第一人稱放的是另一組池，所以要先換池才看滿不滿
+  _pm.premultiply(_ROOT).toArray(mesh.instanceMatrix.array, i * 16); let c = _colC.get(hex); if (!c) { _pc.setHex(hex); c = [_pc.r, _pc.g, _pc.b]; _colC.set(hex, c); }
   const a = mesh.instanceColor.array, k = _tint; a[i * 3] = c[0] * k; a[i * 3 + 1] = c[1] * k; a[i * 3 + 2] = c[2] * k; mesh.count = i + 1; }
 /* 一塊：local = T(p)·R(rx,ry,rz)·T(o)·S(s) */
 function P(mesh, px, py, pz, rx, ry, rz, ox, oy, oz, sx, sy, sz, hex) {
-  if (mesh.count >= mesh.userData.cap) return; _pe.set(rx, ry, rz, 'YXZ'); _pq.setFromEuler(_pe); _pv.set(ox, oy, oz).applyQuaternion(_pq); _pv.x += px; _pv.y += py; _pv.z += pz;
+  _pe.set(rx, ry, rz, 'YXZ'); _pq.setFromEuler(_pe); _pv.set(ox, oy, oz).applyQuaternion(_pq); _pv.x += px; _pv.y += py; _pv.z += pz;
   _pm.compose(_pv, _pq, _ps.set(sx, sy, sz)); _put(mesh, hex);
 }
 const PB = (px, py, pz, sx, sy, sz, hex) => P(POOL.box, px, py, pz, 0, 0, 0, 0, 0, 0, sx, sy, sz, hex);
 /* ---- 參考系（武器、盾）：位置＋四元數；FB 在參考系內畫一塊 ---- */
 const _F = { p: new THREE.Vector3(), q: new THREE.Quaternion() }, _G = { p: new THREE.Vector3(), q: new THREE.Quaternion() };
 const _aq = new THREE.Quaternion(), _ae = new THREE.Euler(), _zA = new THREE.Vector3(0, 0, 1), _yA = new THREE.Vector3(0, 1, 0), _d1 = new THREE.Vector3(), _q2 = new THREE.Quaternion();
-let _aox = 0, _aoy = 0, _aoz = 0;
-function setAim(x, y, z, pitch) { _aox = x; _aoy = y; _aoz = z; _aq.setFromAxisAngle(_zA, pitch); }
+let _aox = 0, _aoy = 0, _aoz = 0, _aPitch = 0;          // 瞄準的原點；_aPitch＝這個人瞄準的仰俯（裝填時用來把槍收平）
+function setAim(x, y, z, pitch) { _aox = x; _aoy = y; _aoz = z; _aPitch = pitch; _aq.setFromAxisAngle(_zA, pitch); }
 function setFrame(F, s) { F.p.set(s[0], s[1], s[2]).applyQuaternion(_aq); F.p.x += _aox; F.p.y += _aoy; F.p.z += _aoz; _ae.set(s[5], s[3], s[4], 'YZX'); F.q.setFromEuler(_ae).premultiply(_aq); return F; }
 function fpt(F, x, y, z, o) { _d1.set(x, y, z).applyQuaternion(F.q); o[0] = _d1.x + F.p.x; o[1] = _d1.y + F.p.y; o[2] = _d1.z + F.p.z; return o; }
-function FB(F, ox, oy, oz, sx, sy, sz, hex, mesh) { const m = mesh || POOL.box; if (m.count >= m.userData.cap) return; _pv.set(ox, oy, oz).applyQuaternion(F.q).add(F.p); _pm.compose(_pv, F.q, _ps.set(sx, sy, sz)); _put(m, hex); }
-function FBR(F, ox, oy, oz, sx, sy, sz, hex, rx, ry, rz, mesh) { const m = mesh || POOL.box; if (m.count >= m.userData.cap) return; _pv.set(ox, oy, oz).applyQuaternion(F.q).add(F.p); _pe.set(rx, ry, rz, 'YXZ'); _q2.setFromEuler(_pe).premultiply(F.q); _pm.compose(_pv, _q2, _ps.set(sx, sy, sz)); _put(m, hex); }
+function FB(F, ox, oy, oz, sx, sy, sz, hex, mesh) { _pv.set(ox, oy, oz).applyQuaternion(F.q).add(F.p); _pm.compose(_pv, F.q, _ps.set(sx, sy, sz)); _put(mesh || POOL.box, hex); }
+function FBR(F, ox, oy, oz, sx, sy, sz, hex, rx, ry, rz, mesh) { const m = mesh || POOL.box; _pv.set(ox, oy, oz).applyQuaternion(F.q).add(F.p); _pe.set(rx, ry, rz, 'YXZ'); _q2.setFromEuler(_pe).premultiply(F.q); _pm.compose(_pv, _q2, _ps.set(sx, sy, sz)); _put(m, hex); }
 /* 兩點之間的一節（手臂、腿、弓弦） */
-function SEG(a, b, w, d, hex, mesh) { const m = mesh || LOD.limb; if (m.count >= m.userData.cap) return; _d1.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]); const l = _d1.length() || 1e-4; _d1.multiplyScalar(1 / l); _pq.setFromUnitVectors(_yA, _d1);
+function SEG(a, b, w, d, hex, mesh) { const m = mesh || LOD.limb; _d1.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]); const l = _d1.length() || 1e-4; _d1.multiplyScalar(1 / l); _pq.setFromUnitVectors(_yA, _d1);
   _pm.compose(_pv.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), _pq, _ps.set(w, l, d)); _put(m, hex); }
 /* 雙骨 IK：S 起點、T 目標、pl 是關節想偏向的方向；結果寫入 E */
 function ik2(S, T, l1, l2, pl, E) {
@@ -175,14 +182,29 @@ function ik2(S, T, l1, l2, pl, E) {
 const _s6 = [0, 0, 0, 0, 0, 0], _s6b = [0, 0, 0, 0, 0, 0];
 const ease = t => t * t * (3 - 2 * t);
 function mix6(a, b, t, o) { for (let i = 0; i < 6; i++) o[i] = a[i] + (b[i] - a[i]) * t; return o; }
+/* _aimA＝正在畫的這個人（第三人稱）舉槍舉了幾成。aimLvl＝裝填時收平仰俯的程度（st.lvl）：放低拿着時槍只跟三成半的仰俯（見 setAim 的呼叫），不用收；舉得越高收得越多，舉到一半時收完的仰俯也在兩頭之間 */
+let _aimA = 0;
+const aimLvl = k => k * _aimA / (0.35 + 0.65 * _aimA);
+/* 裝填時槍的仰俯（第三人稱）。仰俯很大的時候，手一離開槍就掃過胸口和頭；蹲下再俯低，筒尾和槍托還會碰到地面和腿。
+   所以裝填期間槍跟着的仰俯不超過 RLIM（蹲下時收到平）。超出的部分在頭、尾各用 _lead 成的時間收平、舉回，那段時間雙手仍然握着槍，裝填的動作壓縮在中間做。
+   仰俯本來就在範圍之內（站着、不超過 RLIM）的話 _lead 是 0，動作和時間都不變。
+   relAt(e, T)：裝填做了 e 秒、全程 T 秒 → 動作該做到第幾秒，同時記下收了幾成（_lvW）。弓和彈弓搭箭、取波子沒有頭尾，直接用低手的幅度做 _lvW */
+const RLIM = 0.6;
+let _lead = 0, _lvW = 0;
+/* 仰的一邊的上限。催淚彈槍例外：蹲着平舉時握把的手貼着胸口，槍手又多數是仰着打拋物線的，所以它蹲下只收俯、不收仰 */
+const rlimUp = (wn, ck) => RLIM * (wn === 'teargas' ? 1 : 1 - ck);
+function relAt(e, T) { if (!(_lead > 0)) return e; const k = e / T; _lvW = Math.min(ease(clamp(k / _lead, 0, 1)), ease(clamp((1 - k) / _lead, 0, 1))); return clamp((e - _lead * T) / (1 - 2 * _lead), 0, T); }
+/* 第三人稱由拿着的姿勢換到裝填的姿勢。槍放低拿着時直接換過去。舉槍瞄準時槍托抵在肩窩，要分開做：先向前推開，跟着轉過去，最後才放低（放回去時倒過來），槍托才不會掃過胸口；
+   同時不再跟着瞄準的仰俯（st.lvl，一開始就收平）。k＝換了幾成；fx＝舉槍時要比放低時再向前伸多少 */
+function mixOut(a, b, k, o, st, fx) { const A = _aimA, kx = lerp(k, Math.min(1, k * 3), A), ky = lerp(k, clamp((k - 0.3) / 0.7, 0, 1), A), ka = lerp(k, clamp((k - 0.1) / 0.7, 0, 1), A); o[0] = a[0] + (b[0] + (fx || 0) * A - a[0]) * kx; for (let i = 1; i < 3; i++) o[i] = a[i] + (b[i] - a[i]) * ky; for (let i = 3; i < 6; i++) o[i] = a[i] + (b[i] - a[i]) * ka; st.lvl = aimLvl(Math.min(1, k * 6)) * 0.85; return o; }
 /* 關鍵格：[時間, 姿勢, 時間, 姿勢, …] */
 function keys(t, K, o) { if (t <= K[0]) return mix6(K[1], K[1], 0, o); for (let i = 2; i < K.length; i += 2) if (t <= K[i]) return mix6(K[i - 1], K[i + 1], ease((t - K[i - 2]) / (K[i] - K[i - 2])), o); return mix6(K[K.length - 1], K[K.length - 1], 0, o); }
 
 /* ---------- 姿勢表：[前, 上, 右, 偏航(+左), 俯仰(+上), 滾轉]；T＝第三人稱（以胸口為原點），F＝第一人稱（以眼睛為原點） ---------- */
 const POSE = {
-  gun:  { T: { carry: [0.2, -0.2, 0.12, 0.55, -0.55, 0.2], aim: [0.2, 0.06, 0.07, 0, 0, 0], reload: [0.24, -0.14, 0.1, 0.5, 0.3, 0.6], pour: [0.22, -0.12, 0.1, 0.2, -0.1, -0.25] },
+  gun:  { T: { carry: [0.2, -0.2, 0.12, 0.55, -0.55, 0.2], aim: [0.2, 0.06, 0.07, 0, 0, 0], reload: [0.33, -0.14, 0.1, 0.5, 0, 0.6], pour: [0.3, -0.12, 0.14, 0.2, -0.1, -0.25], breech: [0.32, -0.23, 0.08, 0.55, -0.45, 0.5], low: [0.22, -0.3, 0.36, -0.1, -1, 0.2] },
           F: { hip: [0.36, -0.2, 0.17, 0.04, 0, 0], ads: [0.36, -0.086, 0, 0, 0, 0], run: [0.34, -0.3, 0.12, 0.7, -0.3, 0.25], reload: [0.36, -0.25, 0.12, 0.35, 0.42, 0.5], pour: [0.44, -0.37, 0.0, 0.1, 0.12, -0.2] } },
-  bow:  { T: { carry: [0.36, -0.28, -0.1, 0.15, -0.75, 0.3], aim: [0.7, 0.11, 0.06, 0, 0, 0.12] },
+  bow:  { T: { carry: [0.4, -0.26, -0.2, 0.1, -0.45, 0.4], aim: [0.7, 0.11, 0.12, 0.13, 0, 0.12] },
           F: { hip: [0.6, -0.35, -0.1, 0.2, 0.12, 0.98], ads: [0.8, -0.155, -0.06, 0.1, 0.08, 0.72], run: [0.5, -0.44, -0.14, 0.1, -0.4, 1.1] } },
   sling:{ T: { carry: [0.3, -0.22, -0.06, 0.1, -0.35, 0.25], aim: [0.55, 0.13, -0.02, 0, 0, 0.3] },
           F: { hip: [0.5, -0.275, -0.06, 0.05, 0.1, 0.42], ads: [0.57, -0.135, -0.012, 0, 0, 0.16], run: [0.44, -0.38, -0.1, 0.1, -0.35, 0.5] } },
@@ -238,7 +260,7 @@ function drawArrow(a, b) {
 /* 右手在這一輪動作裡的位置（寫入 _gR），需要的話畫出手上那支箭。r＝放手時拉了多少；呼叫之前 _gR 是搭在弦上的位置 */
 const _bA = [0, 0, 0], _bB = [0, 0, 0];
 function bowHand(fp, nk, r) {
-  const q = fpt(_F, bowNock(r), BOW.y, 0, _bA), rx = q[0] - (fp ? 0.04 : 0.1), ry = q[1] - (fp ? 0.02 : 0), rz = q[2] + (fp ? 0.06 : 0.08), cx = fp ? _sR[0] - 0.02 : _sR[0] - 0.12, cy = fp ? _sR[1] - 0.2 : _sR[1] + 0.2, cz = fp ? _sR[2] + 0.12 : _sR[2] - 0.03;          // r：放手後順勢帶到的位置；c：箭筒口
+  const q = fpt(_F, bowNock(r), BOW.y, 0, _bA), rx = q[0] - (fp ? 0.04 : 0.1), ry = q[1] - (fp ? 0.02 : 0), rz = q[2] + (fp ? 0.06 : 0.08), cx = fp ? _sR[0] - 0.02 : _sR[0] - 0.12, cy = fp ? _sR[1] - 0.2 : _sR[1] + 0.2, cz = fp ? _sR[2] + 0.12 : _sR[2] + 0.02;          // r：放手後順勢帶到的位置；c：箭筒口
   if (nk < BOW.let) { const k = 1 - Math.pow(1 - nk / BOW.let, 2); _gR[0] = lerp(q[0], rx, k); _gR[1] = lerp(q[1], ry, k); _gR[2] = lerp(q[2], rz, k); return; }
   if (nk < BOW.fetch) { const k = ease((nk - BOW.let) / (BOW.fetch - BOW.let)); _gR[0] = lerp(rx, cx, k); _gR[1] = lerp(ry, cy, k); _gR[2] = lerp(rz, cz, k); return; }
   if (nk >= BOW.nock) return;
@@ -360,19 +382,22 @@ function drawBlocker(F, bk, frac, id, fp) {
    胡椒球發射器：打開彈斗蓋，左手拿一筒胡椒球舉到彈斗上面倒進去，倒完收回腰間，蓋好。
    左手的位置用兩個定位點之間的插值表示：0 護木、1 彈袋、2 裝彈口外、3 推到底（胡椒球：2 舉到彈斗左邊、3 筒口側過去對着彈斗）。 */
 const _hA = [0, 0, 0], _hB = [0, 0, 0];
+/* 第三人稱的身軀：繞直軸扭了多少（c、s）、前傾多少（lc、ls）、腰離地多高（y）、連裝備向前凸出多少（f）。drawUnit 每畫一個人更新一次；torPt 把身軀座標裡的一點換成那個人自己的座標 */
+const _tor = { c: 1, s: 0, lc: 1, ls: 0, y: 0, f: 0.2 };
+function torPt(x, y, z, o) { const vx = x * _tor.lc - y * _tor.ls; o[0] = vx * _tor.c + z * _tor.s; o[1] = _tor.y + x * _tor.ls + y * _tor.lc; o[2] = z * _tor.c - vx * _tor.s; return o; }
 function lhAnchor(id, fp, wn, o) {
   if (id === 0) { o[0] = _gL[0]; o[1] = _gL[1]; o[2] = _gL[2]; }
-  else if (id === 1) { o[0] = _sL[0] + (fp ? 0.17 : 0.1); o[1] = _sL[1] - (fp ? 0.3 : 0.47); o[2] = _sL[2] - (fp ? 0 : 0.03); }
+  else if (id === 1) { if (fp) { o[0] = _sL[0] + 0.17; o[1] = _sL[1] - 0.3; o[2] = _sL[2]; } else { const q = DLC.anchor[wn] && DLC.anchor[wn][2]; if (q) torPt(_tor.f + q[0], q[1], q[2], o); else torPt(_tor.f + 0.075, 0.04, -0.15, o); } }          // 彈袋：第三人稱在左腹前面、裝備之外；火箭彈和炮彈另有取彈的位置
   else if (DLC.wdraw[wn]) fpt(_F, DLC.anchor[wn][id - 2][0], DLC.anchor[wn][id - 2][1], DLC.anchor[wn][id - 2][2] || 0, o);
   else if (wn === 'rubber') fpt(_F, id === 2 ? 0.1 : 0.165, id === 2 ? -0.075 : -0.05, 0, o);
   else if (wn === 'pepperball') fpt(_F, 0.06, id === 2 ? 0.3 : 0.262, id === 2 ? -0.06 : -0.03, o);
-  else fpt(_F, id === 2 ? -0.057 : 0.028, id === 2 ? 0.103 : 0.05, 0, o);          // 折開後膛口在 (0.045, 0.04)，沿槍管軸線推入
+  else fpt(_F, id === 2 ? -0.057 : 0.028, id === 2 ? 0.103 : 0.05, id === 2 ? -0.1 : -0.045, o);          // 折開後膛口在 (0.045, 0.04)，彈沿槍管軸線推入；手捏着彈的左邊，由左後方送過去
   return o; }
 /* 在世界座標的一點、以參考系的方向畫一塊（手裡拿着的彈）；rz、rx＝再繞參考系的 Z、X 軸轉多少 */
-function FBW(F, wx, wy, wz, ox, oy, oz, sx, sy, sz, hex, rz, rx) { const m = POOL.box; if (m.count >= m.userData.cap) return; _pv.set(ox, oy, oz).applyQuaternion(F.q); _pv.x += wx; _pv.y += wy; _pv.z += wz; if (rz || rx) { _pe.set(rx || 0, 0, rz || 0, 'YXZ'); _q2.setFromEuler(_pe).premultiply(F.q); } else _q2.copy(F.q); _pm.compose(_pv, _q2, _ps.set(sx, sy, sz)); _put(m, hex); }
-function reloadShotgun(ws, pose, PZ, st) {
-  const K = CFG.RELOAD, e = ws.relT - ws.rel, n = ws.relN, tE = K.in + n * K.shell, kin = ease(clamp(e / K.in, 0, 1)), ko = e > tE + 0.27 ? 1 - ease(clamp((e - tE - 0.27) / (K.out - 0.27), 0, 1)) : 1;
-  mix6(pose, PZ.reload, Math.min(kin, ko), pose); st.noStock = false;
+function FBW(F, wx, wy, wz, ox, oy, oz, sx, sy, sz, hex, rz, rx) { const m = POOL.box; _pv.set(ox, oy, oz).applyQuaternion(F.q); _pv.x += wx; _pv.y += wy; _pv.z += wz; if (rz || rx) { _pe.set(rx || 0, 0, rz || 0, 'YXZ'); _q2.setFromEuler(_pe).premultiply(F.q); } else _q2.copy(F.q); _pm.compose(_pv, _q2, _ps.set(sx, sy, sz)); _put(m, hex); }
+function reloadShotgun(ws, pose, PZ, st, fp) {
+  const K = CFG.RELOAD, e = relAt(ws.relT - ws.rel, ws.relT), n = ws.relN, tE = K.in + n * K.shell, kin = ease(clamp(e / K.in, 0, 1)), ko = e > tE + 0.27 ? 1 - ease(clamp((e - tE - 0.27) / (K.out - 0.27), 0, 1)) : 1, k = Math.min(kin, ko);
+  if (fp) mix6(pose, PZ.reload, k, pose); else { mixOut(pose, PZ.reload, k, pose, st); st.elb = k * _aimA; } st.noStock = false;
   if (e < K.in) { st.hA = 0; st.hB = 1; st.hk = ease(clamp((e - 0.1) / (K.in - 0.1), 0, 1)); }
   else if (e < tE) { const q = (e - K.in) / K.shell, i = Math.min(n - 1, Math.floor(q)), f = q - i;
     if (f < 0.4) { st.hA = 1; st.hB = 2; st.hk = ease(f / 0.4); st.item = 1; }
@@ -381,20 +406,20 @@ function reloadShotgun(ws, pose, PZ, st) {
   else { const t = e - tE; st.pump = t < 0.05 ? 0 : t < 0.15 ? (t - 0.05) / 0.1 : t < 0.27 ? 1 - (t - 0.15) / 0.12 : 0; }
 }
 function reloadLauncher(ws, pose, st, fp) {
-  const t = clamp((ws.ref - 0.3) / (CFG.W.teargas.refill - 0.3), 0, 1) * 4, k = Math.min(ease(clamp((t - 0.25) / 0.4, 0, 1)), 1 - ease(clamp((t - 3.25) / 0.45, 0, 1)));      // ws.ref：開火後由 0 數到 refill。開火後 0.3 秒開始裝填，整套動作按 4 拍排：做完剛好可以再發射
+  const rf = CFG.W.teargas.refill, t = clamp((relAt(ws.ref, rf) - 0.3) / (rf - 0.3), 0, 1) * 4, k = Math.min(ease(clamp((t - 0.25) / 0.4, 0, 1)), 1 - ease(clamp((t - 3.25) / 0.45, 0, 1)));      // ws.ref：開火後由 0 數到 refill。開火後 0.3 秒開始裝填，整套動作按 4 拍排：做完剛好可以再發射
   st.open = t < 0.35 ? 0 : t < 0.75 ? ease((t - 0.35) / 0.4) : t < 2.95 ? 1 : t < 3.3 ? 1 - ease((t - 2.95) / 0.35) : 0; st.noStock = false;
   if (fp) { pose[0] += k * 0.05; pose[1] += k * 0.035; pose[2] -= k * 0.07; pose[3] += k * 0.5; pose[4] += k * 0.3; pose[5] += k * 0.3; }      // 第一人稱：槍拿到畫面中間偏右、槍口朝左上，折開後膛口對着自己
-  else { pose[1] -= k * 0.03; pose[3] += k * 0.22; pose[4] += k * 0.1; pose[5] += k * 0.55; }
+  else { mixOut(pose, POSE.gun.T.breech, k, pose, st); st.lvl *= 0.8; st.elb = k * _aimA; }      // 第三人稱：槍伸到身前偏左，槍托離開右臂；折開時槍托朝上，仰俯收平得少一點，俯視時槍托才不會貼近頭
   if (t < 0.8) return;
-  if (t < 1.45) { st.hA = 0; st.hB = 1; st.hk = ease((t - 0.8) / 0.65); }
+  if (t < 1.45) { st.hA = 0; st.hB = 1; st.hk = ease((t - 0.8) / 0.65); if (!fp) st.fwd = 0.07; }      // 第三人稱：左手離開、握回護木時向前繞開胸口
   else if (t < 2.25) { st.hA = 1; st.hB = 2; st.hk = ease((t - 1.45) / 0.8); st.item = 2; }
   else if (t < 2.6) { st.hA = 2; st.hB = 3; st.hk = (t - 2.25) / 0.35; st.item = st.hk < 0.7 ? 2 : 0; }
-  else if (t < 3.05) { st.hA = 3; st.hB = 0; st.hk = ease((t - 2.6) / 0.45); }
+  else if (t < 3.05) { st.hA = 3; st.hB = 0; st.hk = ease((t - 2.6) / 0.45); if (!fp) st.fwd = 0.07; }
 }
 
-function reloadHopper(ws, pose, PZ, st) {
-  const K = CFG.W.pepperball.rl, e = ws.relT - ws.rel, tE = K.in + ws.relN * K.shell, up = 0.32, back = 0.4;
-  mix6(pose, PZ.pour, Math.min(ease(clamp(e / 0.35, 0, 1)), 1 - ease(clamp((e - tE - back) / (K.out - back), 0, 1))), pose); st.noStock = false; st.lid = Math.min(clamp((e - 0.2) / 0.2, 0, 1), 1 - clamp((e - tE - 0.08) / 0.14, 0, 1));
+function reloadHopper(ws, pose, PZ, st, fp) {
+  const K = CFG.W.pepperball.rl, e = relAt(ws.relT - ws.rel, ws.relT), tE = K.in + ws.relN * K.shell, up = 0.32, back = 0.4, k = Math.min(ease(clamp(e / 0.35, 0, 1)), 1 - ease(clamp((e - tE - back) / (K.out - back), 0, 1)));
+  if (fp) mix6(pose, PZ.pour, k, pose); else { mixOut(pose, PZ.pour, k, pose, st); st.elb = k; } st.noStock = false; st.lid = Math.min(clamp((e - 0.2) / 0.2, 0, 1), 1 - clamp((e - tE - 0.08) / 0.14, 0, 1));
   if (e < up) { st.hA = 0; st.hB = 1; st.hk = ease(e / up); }
   else if (e < K.in) { st.hA = 1; st.hB = 2; st.hk = ease((e - up) / (K.in - up)); st.item = 3; st.tilt = 0; }
   else if (e < tE) { st.hA = 2; st.hB = 3; st.hk = Math.min(1, (e - K.in) / 0.14); st.item = 3; st.tilt = st.hk; pose[1] += Math.sin(e * 41) * 0.0012; }          // 倒的時候筒口向下，槍身微微震
@@ -408,13 +433,14 @@ function reloadHopper(ws, pose, PZ, st) {
    tip：叉頂的高度、離中線多遠；rest：皮兜鬆着的時候在哪裡 [前後, 高, 右]，fp／tp：拉滿的時候在哪裡（第一人稱少拉一點，手才留在畫面裡）。
    打出一發之後的一輪動作由 nk（0 剛放手、1 可以再打）推進：皮筋彈過叉頂，擺幾下；放開的手順勢向後張開（到 let 為止），再伸前，由握叉的手裡取一粒波子放進皮兜（到 load 為止），然後捏住往後拉。
    越拉越重：開頭快，尾段慢 */
-const SLING = { tip: [0.128, 0.064], rest: [-0.06, 0.05, 0.004], fp: [-0.33, 0.0, 0.075], tp: [-0.46, 0.0, 0.15], let: 0.2, take: 0.5, load: 0.62 };
+const SLING = { tip: [0.128, 0.064], rest: [-0.06, 0.05, 0.004], fp: [-0.33, 0.0, 0.075], tp: [-0.46, 0.0, 0.27], let: 0.2, take: 0.5, load: 0.62 };
 const slingEase = d => 1 - Math.pow(1 - d, 1.7);
 /* 右手在這一輪動作裡的位置（寫入 _gR） */
 function slingHand(fp, nk) {
   const G = SLING, q = fp ? G.fp : G.tp, a = fpt(_F, q[0] - 0.012, q[1] - 0.01, q[2], _bA), x = a[0] - (fp ? 0.04 : 0.1), y = a[1] - (fp ? 0.14 : 0), z = a[2] + (fp ? 0.12 : 0.07);
   if (nk < G.let) { const k = 1 - Math.pow(1 - nk / G.let, 2); _gR[0] = lerp(a[0], x, k); _gR[1] = lerp(a[1], y, k); _gR[2] = lerp(a[2], z, k); return; }
-  fpt(_F, G.rest[0] - 0.012, G.rest[1] - 0.01, G.rest[2], _bB); const k = ease((nk - G.let) / (G.load - G.let)); _gR[0] = lerp(x, _bB[0], k); _gR[1] = lerp(y, _bB[1], k) - Math.sin(k * Math.PI) * (fp ? 0.02 : 0.08); _gR[2] = lerp(z, _bB[2], k);
+  /* 伸前取波子：第一人稱手低一低；第三人稱手由面頰旁邊向上、向外繞過肩膀和頭盔，再伸到叉前 */
+  fpt(_F, G.rest[0] - 0.012, G.rest[1] - 0.01, G.rest[2], _bB); const k = ease((nk - G.let) / (G.load - G.let)), sw = Math.sin(k * Math.PI); _gR[0] = lerp(x, _bB[0], k); _gR[1] = lerp(y, _bB[1], k) + sw * (fp ? -0.02 : 0.06); _gR[2] = lerp(z, _bB[2], k) + (fp ? 0 : sw * 0.1);
 }
 function drawHealing(u, fp, a) {
   const R = ROLE[u.role], t = GS.t * 8, k = ease(clamp(u.heal / 0.3, 0, 1)), pose = _s6;      // k：頭 0.3 秒把急救包由下面拿上來
@@ -434,37 +460,37 @@ function drawHealing(u, fp, a) {
   else if (!a.camo) { _t4[0] = lerp(_sL[0], _eL[0], 0.45); _t4[1] = lerp(_sL[1], _eL[1], 0.45); _t4[2] = lerp(_sL[2], _eL[2], 0.45); _t3[0] = lerp(_sL[0], _eL[0], 0.75); _t3[1] = lerp(_sL[1], _eL[1], 0.75); _t3[2] = lerp(_sL[2], _eL[2], 0.75); SEG(_t4, _t3, 0.15, 0.15, R.col); }
 }
 function drawHeld(u, fp, a) {
-  if (u.heal > 0 && u.alive) { drawHealing(u, fp, a); return; }
+  if (u.heal > 0 && u.alive) { if (!fp) u.lvW = 0; drawHealing(u, fp, a); return; }
   const R = ROLE[u.role], g = u.gear, wn = u.cur || R.prim, W = CFG.W[wn] || {}, cls = W.cut && !(u.wind > 0) && !(u.atkKind === 'throw' && u.atkT < 0.5) ? 'melee' : WCLASS[wn] || 'melee', V = fp ? 'F' : 'T', PZ = POSE[cls][V], st = _st; let pose;          // 美工刀：擲的時候和磚頭一樣，平時像拿着刀
-  const at = u.atkT, run = fp && a.runK > 0.01, ads = a.ads, busy = u.busy > 0, ws = u.w[wn];
-  st.pump = 0; st.open = 0; st.lid = 0; st.tilt = 0; st.balls = 6; st.spent = false; st.draw = 0; st.arrow = false; st.has = true; st.noStock = fp && ads > 0.45; st.hA = -1; st.hB = 0; st.hk = 0; st.item = 0; st.magOff = false; st.fac = R.fac;
+  const at = u.atkT, run = fp && a.runK > 0.01, ads = a.ads, busy = u.busy > 0, ws = u.w[wn], plim = RLIM * (0.35 + 0.65 * ads) * (1 - (u.stK || 0)), plimU = rlimUp(wn, u.stK || 0) * (0.35 + 0.65 * ads); _aimA = fp ? 0 : ads; _lvW = 0; _lead = fp ? 0 : Math.min(0.1, Math.max(0, _aPitch > 0 ? _aPitch - plimU : -_aPitch - plim) * 0.12);
+  st.pump = 0; st.open = 0; st.lid = 0; st.tilt = 0; st.balls = 6; st.spent = false; st.draw = 0; st.arrow = false; st.has = true; st.noStock = fp && ads > 0.45; st.hA = -1; st.hB = 0; st.hk = 0; st.dip = 0; st.fwd = 0; st.elb = 0; st.lvl = 0; st.item = 0; st.magOff = false; st.fac = R.fac;
   const base = fp ? PZ.hip : PZ.carry;
   if (DLC.pose[cls]) pose = DLC.pose[cls](u, fp, a, PZ, st, ws);          // 步槍、火箭筒、無後坐力炮（20XX）
-  else if (cls === 'gun') { const rel = ws && ws.rel > 0;
+  else if (cls === 'gun') { const rel = ws && ws.rel > 0;          // 開火的後坐：第三人稱只退一點（主要是槍口上揚），握槍的手才不會退進身軀
     pose = mix6(base, fp ? PZ.ads : PZ.aim, ads, _s6); if (fp && wn === 'teargas') pose[1] -= ads * 0.015; if (run) pose = mix6(pose, PZ.run, a.runK, _s6);
     if (wn === 'pepperball' && ws) st.balls = Math.ceil(ws.mag / W.mag * 6);
-    if (rel) (wn === 'pepperball' ? reloadHopper : reloadShotgun)(ws, pose, PZ, st);
+    if (rel) (wn === 'pepperball' ? reloadHopper : reloadShotgun)(ws, pose, PZ, st, fp);
     else if (wn === 'pepperball') { if (u.atkKind === 'shoot' && at < 0.1) { pose[0] -= (1 - at / 0.1) * 0.012; pose[4] += (1 - at / 0.1) * (fp ? 0.008 : 0.02); } }
-    else if (wn === 'rubber' && u.atkKind === 'shoot' && at < 0.45) { const kk = Math.max(0, 1 - at / 0.11); pose[0] -= kk * 0.05; pose[4] += kk * (fp ? 0.035 : 0.07); if (at > 0.12) st.pump = Math.sin(clamp((at - 0.12) / 0.3, 0, 1) * Math.PI); }
-    else if (wn === 'teargas') { if (u.atkKind === 'shoot' && at < 0.2) { pose[0] -= (1 - at / 0.2) * 0.07; pose[4] += (1 - at / 0.2) * 0.12; } if (ws && ws.mag <= 0) reloadLauncher(ws, pose, st, fp); }
-    else if (wn === 'firework') { if (u.atkKind === 'shoot' && at < 0.25) { pose[0] -= (1 - at / 0.25) * 0.06; pose[4] += (1 - at / 0.25) * 0.1; }
-      if (ws && ws.mag <= 0) { const k = Math.min(ease(clamp((ws.ref - 0.3) / 0.5, 0, 1)), 1 - ease(clamp((ws.ref - (CFG.W.firework.refill - 0.7)) / 0.6, 0, 1))); st.spent = true; pose[1] -= k * (fp ? 0.16 : 0.1); pose[4] -= k * 0.5; } }      // 放完了：把空筒垂低，下一支到手才舉起
+    else if (wn === 'rubber' && u.atkKind === 'shoot' && at < 0.45) { const kk = Math.max(0, 1 - at / 0.11); pose[0] -= kk * (fp ? 0.05 : 0.015); pose[4] += kk * (fp ? 0.035 : 0.07); if (at > 0.12) st.pump = Math.sin(clamp((at - 0.12) / 0.3, 0, 1) * Math.PI); }
+    else if (wn === 'teargas') { if (u.atkKind === 'shoot' && at < 0.2) { pose[0] -= (1 - at / 0.2) * (fp ? 0.07 : 0.02); pose[4] += (1 - at / 0.2) * 0.12; } if (ws && ws.mag <= 0) reloadLauncher(ws, pose, st, fp); }
+    else if (wn === 'firework') { if (u.atkKind === 'shoot' && at < 0.25) { pose[0] -= (1 - at / 0.25) * (fp ? 0.06 : 0.02); pose[4] += (1 - at / 0.25) * 0.1; }
+      if (ws && ws.mag <= 0) { const rf = CFG.W.firework.refill, ref = relAt(ws.ref, rf), k = Math.min(ease(clamp((ref - 0.3) / 0.5, 0, 1)), 1 - ease(clamp((ref - (rf - 0.7)) / 0.6, 0, 1))); st.spent = true; if (fp) { pose[1] -= k * 0.16; pose[4] -= k * 0.5; } else { mixOut(pose, PZ.low, k, pose, st); st.lvl = aimLvl(Math.min(1, k * 2.5)) * 0.85; st.hA = 0; st.hB = 1; st.hk = k; st.fwd = 0.07; } } }      // 放完了：把空筒垂低，下一支到手才舉起。第三人稱：筒垂到右邊身旁，左手放開、收到身前；筒尾長，仰俯收平得比別的槍慢，俯視時筒尾才不會翹到頭上
   } else if (cls === 'bow') {
     const B = u.bw || (u.bw = { d: 0, t: 0, h: 0, r: 1 }), dt = clamp(GS.t - B.t, 0, 0.1), D = u.draw || 0, shot = u.atkKind === 'shoot' && at < 2.5; B.t = GS.t;
     if (shot && at < 0.06 && D < B.d) { B.r = bowEase(B.d); B.d = D; } else B.d = D >= B.d ? D : Math.max(D, B.d - dt * 3.5); B.h = B.d > 0.98 ? B.h + dt : 0;          // 放箭：弦即時彈回（r＝放手時拉了多少）；拉到一半鬆手：慢慢放回去
     const rem = shot && ws ? (u.isP ? ws.cd : Math.max(0, ws.cd - W.drawT)) : 0, nk = !shot ? 1 : rem > 0 ? at / (at + rem) : clamp(at / 0.45, 0, 1);
     const up = Math.max(ads, a.aimK, Math.min(1, B.d * 5), shot ? clamp(1 - (at - 0.3) / 0.25, 0, 1) : 0), kick = shot ? Math.exp(-at * 13) : 0, dip = nk < 1 ? Math.sin(Math.PI * clamp((nk - 0.12) / 0.8, 0, 1)) : 0, tr = clamp((B.h - 0.8) / 2, 0, 1) * 0.0022;
     pose = mix6(base, fp ? PZ.ads : PZ.aim, ease(up), _s6); if (run && up < 0.05) pose = mix6(pose, PZ.run, a.runK, _s6);
-    pose[0] += kick * 0.05; pose[4] -= kick * (fp ? 0.06 : 0.09); pose[1] -= dip * (fp ? 0.035 : 0.06); pose[4] -= dip * (fp ? 0.04 : 0.28); pose[5] += dip * 0.28;          // 放手一刻弓身向前一衝；搭箭時側一側、低一低
+    pose[0] += kick * 0.05; pose[4] -= kick * (fp ? 0.06 : 0.09); pose[1] -= dip * (fp ? 0.035 : 0.06); pose[4] -= dip * (fp ? 0.04 : 0.28); pose[5] += dip * 0.28; if (!fp) st.lvl = _lvW = dip;          // 放手一刻弓身向前一衝；搭箭時側一側、低一低，第三人稱同時把仰俯收平（俯視時弓臂才不會掃到腿）
     pose[1] += Math.sin(GS.t * 31) * tr; pose[2] += Math.sin(GS.t * 23 + 1) * tr;
     const pk = fp ? 0.82 : 1; st.draw = bowEase(B.d) * pk; st.r = B.r * pk; st.fine = fp; st.snap = shot ? Math.sin(at * 95) * Math.exp(-at * 17) * 0.045 : 0; st.nk = nk; st.arrow = nk >= BOW.nock;          // 第一人稱少拉一點，拉弦的手才留在畫面裡
   } else if (cls === 'sling') {
     const B = u.sl || (u.sl = { d: 0, t: 0, h: 0 }), dt = clamp(GS.t - B.t, 0, 0.1), shot = u.atkKind === 'shoot' && at < 2.5, rem = shot && ws ? ws.cd : 0, nk = !shot ? 1 : rem > 0 ? at / (at + rem) : 1, lim = nk < 1 ? clamp((nk - SLING.load) / (0.97 - SLING.load), 0, 1) : 1, want = Math.min(u.draw || 0, lim); B.t = GS.t;
     if (shot && nk < SLING.load) B.d = 0; else B.d = want > B.d ? Math.min(want, B.d + dt * 7) : Math.max(want, B.d - dt * 5); B.h = B.d > 0.97 ? B.h + dt : 0;
-    /* 舉起的程度：瞄準、正在拉、或者還在一發接一發地打。放手一刻叉頂向前一點頭，取波子時手低一低 */
+    /* 舉起的程度：瞄準、正在拉、或者還在一發接一發地打。放手一刻叉頂向前一點頭，取波子時手低一低（第三人稱同時把仰俯收平） */
     const up = Math.max(ads, a.aimK, Math.min(1, B.d * 4), shot ? clamp(1 - (at - W.rate - 0.25) / 0.35, 0, 1) : 0), kick = shot ? Math.exp(-at * 12) : 0, dip = nk < 1 ? Math.sin(Math.PI * clamp((nk - 0.15) / 0.55, 0, 1)) : 0, tr = clamp((B.h - 0.5) / 1.5, 0, 1) * 0.0022;
     pose = mix6(base, fp ? PZ.ads : PZ.aim, ease(up), _s6); if (run && up < 0.05) pose = mix6(pose, PZ.run, a.runK, _s6);
-    pose[0] += kick * 0.03; pose[4] -= kick * (fp ? 0.2 : 0.34); pose[1] -= dip * (fp ? 0.014 : 0.03); pose[5] += dip * 0.1; pose[1] += Math.sin(GS.t * 31) * tr; pose[2] += Math.sin(GS.t * 23 + 1) * tr;
+    pose[0] += kick * 0.03; pose[4] -= kick * (fp ? 0.2 : 0.34); pose[1] -= dip * (fp ? 0.014 : 0.03); pose[5] += dip * 0.1; if (!fp) st.lvl = _lvW = dip; pose[1] += Math.sin(GS.t * 31) * tr; pose[2] += Math.sin(GS.t * 23 + 1) * tr;
     st.draw = slingEase(B.d); st.fine = fp; st.nk = nk; st.snap = shot && at < 0.5 ? Math.cos(at * 46) * Math.exp(-at * 10) : 0; st.ball = nk >= SLING.take;
   } else if (cls === 'spray') {            // 噴的時候把罐伸到身前，手指壓着掣，罐身微微震
     pose = mix6(base, PZ.aim, ease(u.aimK || 0), _s6); if (run && u.spr <= 0) pose = mix6(pose, PZ.run, a.runK, _s6); st.press = u.spr > 0; if (st.press) { pose[1] += Math.sin(GS.t * 71) * 0.0016; pose[4] += Math.sin(GS.t * 53) * 0.006; }
@@ -479,6 +505,7 @@ function drawHeld(u, fp, a) {
     else { pose = mix6(base, base, 0, _s6); if (run) pose = mix6(pose, PZ.run, a.runK, _s6); }
   }
   if (fp) { pose[0] += a.sx * 0.5; pose[1] += a.by + a.sy; pose[2] += a.bx + a.sx; pose[3] += a.sx * 1.2; pose[4] += a.sy * 1.5; }
+  else { u.lvW = _lvW; if (st.lvl > 0 || _lvW > 0) _aq.setFromAxisAngle(_zA, lerp(_aPitch, clamp(_aPitch, -plim, plimU), _lvW) * (1 - 0.7 * st.lvl)); }          // _lvW：裝填時先把仰俯收到上限之內；lvl：再收平七成，否則向下瞄的時候整支槍壓進肚子和腿
   setFrame(_F, pose);
   /* 左手的盾／傘 */
   let lItem = false, two = false, l0 = 0, l1 = 0, l2 = 0;
@@ -486,12 +513,12 @@ function drawHeld(u, fp, a) {
     if (fp) { sp[1] += a.by * 0.7 + (GS.t - u.lastHurt < 0.12 ? -0.02 : 0); sp[2] += a.bx * 0.7; } setFrame(_G, sp); drawBlocker(_G, g.blockKind, g.blocker / g.blockMax, u.id, fp); lItem = true; l0 = _gL[0]; l1 = _gL[1]; l2 = _gL[2]; }
   two = drawWeapon(_F, wn, st);
   if (st.hA >= 0) {                      // 裝填：左手離開護木，在彈袋與裝彈口之間來回
-    lhAnchor(st.hA, fp, wn, _hA); lhAnchor(st.hB, fp, wn, _hB); const k = st.hk, arc = (st.hA === 1 || st.hB === 1) ? Math.sin(k * Math.PI) * 0.035 : 0;
-    _gL[0] = lerp(_hA[0], _hB[0], k); _gL[1] = lerp(_hA[1], _hB[1], k) + arc * 0.4; _gL[2] = lerp(_hA[2], _hB[2], k) - arc;
+    lhAnchor(st.hA, fp, wn, _hA); lhAnchor(st.hB, fp, wn, _hB); const k = st.hk, sw = Math.sin(k * Math.PI), arc = (st.hA === 1 || st.hB === 1) ? sw * 0.035 : 0, dip = sw * st.dip;          // arc：來回彈袋時向外拱一拱；dip：這一程要向下、向外繞開握槍的手；fwd：這一程要向前繞開胸口
+    _gL[0] = lerp(_hA[0], _hB[0], k) + sw * st.fwd; _gL[1] = lerp(_hA[1], _hB[1], k) + arc * 0.4 - dip * 0.6; _gL[2] = lerp(_hA[2], _hB[2], k) - arc - dip;
     if (st.item === 1) { FBW(_F, _gL[0], _gL[1] + 0.036, _gL[2], 0.012, 0, 0, 0.044, 0.021, 0.021, 0xe9e5d6); FBW(_F, _gL[0], _gL[1] + 0.036, _gL[2], -0.017, 0, 0, 0.014, 0.023, 0.023, 0xb48a3a); }
     else if (wn === 'pepperball') { if (st.item) { const ta = 1.9 * st.tilt, tz = Math.sin(ta), ty = Math.cos(ta); FBW(_F, _gL[0], _gL[1], _gL[2], 0, ty * 0.05, tz * 0.05, 0.032, 0.14, 0.032, 0xe8641c, 0, ta); FBW(_F, _gL[0], _gL[1], _gL[2], 0, ty * -0.026, tz * -0.026, 0.036, 0.014, 0.036, 0xf4f2ea, 0, ta); } }          // 一筒胡椒球：白色的底蓋；倒的時候筒口側向右邊的彈斗
     else if (st.item > 2) DLC.item(_F, wn, st.item, _gL);
-    else if (st.item === 2) { const ca = -0.55, cc = Math.cos(ca), cs = Math.sin(ca); FBW(_F, _gL[0], _gL[1], _gL[2], 0.06 * cc, 0.06 * cs, 0, 0.11, 0.046, 0.046, 0xb4b8bd, ca); FBW(_F, _gL[0], _gL[1], _gL[2], 0.012 * cc, 0.012 * cs, 0, 0.016, 0.05, 0.05, 0x2a5fa8, ca); } }
+    else if (st.item === 2) { const ca = -0.55, cc = Math.cos(ca), cs = Math.sin(ca); FBW(_F, _gL[0], _gL[1], _gL[2], 0.06 * cc, 0.06 * cs, 0.045, 0.11, 0.046, 0.046, 0xb4b8bd, ca); FBW(_F, _gL[0], _gL[1], _gL[2], 0.012 * cc, 0.012 * cs, 0.045, 0.016, 0.05, 0.05, 0x2a5fa8, ca); } }
   if (!two) { if (lItem) { _gL[0] = l0; _gL[1] = l1; _gL[2] = l2; } else { _gL[0] = _sL[0] + (fp ? 0.2 : 0.12 + a.swing * 0.2); _gL[1] = _sL[1] - 0.5; _gL[2] = _sL[2] - 0.05; if (busy) { _gL[0] = _gR[0] + 0.02; _gL[1] = _gR[1] - 0.1; _gL[2] = _gR[2] - 0.2; } } }
   /* 手臂：第一人稱用較幼、較長的手臂，貼近鏡頭時才不會變成兩大塊 */
   const cloth = a.cloth, fore = a.fore || cloth, glove = a.fore || a.glove, slv = a.camo ? POOL[a.camo] : undefined, L = fp ? 0.38 : 0.32, w1 = fp ? 0.088 : 0.13, w2 = fp ? 0.074 : 0.11, hw = fp ? 0.072 : 0.095, pull = (cls === 'bow' || cls === 'sling') ? st.draw : 0;
@@ -505,13 +532,14 @@ function drawHeld(u, fp, a) {
     if (st.nk < SLING.load) slingHand(true, st.nk); _t3[0] = -0.3 - pull * 0.2; _t3[1] = -0.9; _t3[2] = 0.7; rk = 0.8; }
   else if (cls === 'sling') {
     /* 第三人稱：拉到面頰旁邊，手肘抬起向後 */
-    const lift = Math.max(pull, st.nk < 1 ? 1 - ease(clamp((st.nk - SLING.let) / (SLING.load - SLING.let), 0, 1)) * 0.75 : 0); if (st.nk < SLING.load) slingHand(false, st.nk); _t3[0] = -0.15 - lift * 0.95; _t3[1] = -1 + lift * 0.78; _t3[2] = 0.7; }
-  else { _t3[0] = -0.15 - pull * 1.2; _t3[1] = -1 + pull * 1.1; _t3[2] = 0.7; }
+    const lift = Math.max(pull, st.nk < 1 ? 1 - ease(clamp((st.nk - SLING.let) / 0.14, 0, 1)) : 0); if (st.nk < SLING.load) slingHand(false, st.nk); _t3[0] = -0.15 - lift * 0.95; _t3[1] = -1 + lift * 0.78; _t3[2] = 0.7; }
+  else { _t3[0] = -0.15 - pull * 1.2; _t3[1] = lerp(-1, -0.6, st.elb) + pull * 1.1; _t3[2] = lerp(0.7, 1, st.elb); }          // elb：裝填時握槍那邊的手肘向外張，前臂不貼着槍托；負數＝收向下（筒類舉着裝填時）
   const up = !fp && cls === 'bow' ? pull : 0;                              /* 拉滿時上臂斜着向後收，看上去短一點 */
   ik2(_sR, _gR, L - 0.07 * up, L + 0.04 * up, _t3, _eR); SEG(_sR, _eR, w1 * rk, w1 * rk, cloth, slv); SEG(_eR, _gR, w2 * rk, w2 * rk, fore, slv); P(LOD.body, _gR[0], _gR[1], _gR[2], 0, 0, 0, 0, 0, 0, hw * rk, hw * rk, hw * rk, glove);      // 拉弓時手肘向後收
   if (fp && !a.fore) cuff(_eR, _gR, w2 * rk, 0x2c2f36);
   if (fp && cls === 'bow' && st.nk >= 1) for (let i = 0; i < 3; i++) FB(_F, bowNock(st.draw) - 0.002, BOW.y + 0.024 - i * 0.021 - (i ? 0.012 : 0), 0.01, 0.024, 0.018, 0.056, 0x22252b);          // 三隻手指勾着弦：一隻在箭的上面，兩隻在下面
-  if (!(fp && !two && !lItem && !busy)) { _t3[0] = cls === 'tube' ? 0.7 : -0.15; _t3[1] = -1; _t3[2] = -0.7; ik2(_sL, _gL, L, L, _t3, _eL); SEG(_sL, _eL, w1, w1, cloth, slv); SEG(_eL, _gL, w2, w2, fore, slv); P(LOD.body, _gL[0], _gL[1], _gL[2], 0, 0, 0, 0, 0, 0, hw, hw, hw, glove);
+  /* rk2：第三人稱裝填、左手離開了護木——手肘偏向前外側，前臂才不會橫穿身軀 */
+  if (!(fp && !two && !lItem && !busy)) { const rk2 = fp || st.hA < 0 ? 0 : st.hA === 0 ? st.hk : st.hB === 0 ? 1 - st.hk : 1; _t3[0] = lerp(cls === 'tube' ? 0.7 : -0.15, 0.5, rk2); _t3[1] = lerp(-1, -0.75, rk2); _t3[2] = lerp(-0.7, -0.8, rk2); ik2(_sL, _gL, L, L, _t3, _eL); SEG(_sL, _eL, w1, w1, cloth, slv); SEG(_eL, _gL, w2, w2, fore, slv); P(LOD.body, _gL[0], _gL[1], _gL[2], 0, 0, 0, 0, 0, 0, hw, hw, hw, glove);
     if (a.fore) { /* 短袖：沒有袖口和臂章 */ } else if (fp) cuff(_eL, _gL, w2, 0x2c2f36);
     else if (!a.camo) { _t4[0] = lerp(_sL[0], _eL[0], 0.45); _t4[1] = lerp(_sL[1], _eL[1], 0.45); _t4[2] = lerp(_sL[2], _eL[2], 0.45); _t3[0] = lerp(_sL[0], _eL[0], 0.75); _t3[1] = lerp(_sL[1], _eL[1], 0.75); _t3[2] = lerp(_sL[2], _eL[2], 0.75); SEG(_t4, _t3, 0.15, 0.15, R.col); } }
 }
@@ -555,6 +583,7 @@ function drawUnit(u, top) {
       _pl[0] = 1; _pl[1] = 0.1; _pl[2] = s * 0.12; ik2(_hip, _ft, 0.46, 0.46, _pl, _kn); SEG(_hip, _kn, 0.2, 0.19, legC, cm); if (W3 && W3.bare) SEG(_kn, _ft, 0.13, 0.13, skin); else SEG(_kn, _ft, 0.16, 0.16, legC, cm);
       if (W3 && W3.bare) { P(B, _ft[0] + 0.05, _ft[1] + 0.01, _ft[2], 0, 0, 0, 0, 0, 0, 0.24, 0.06, 0.11, skin); P(B, _ft[0] + 0.05, _ft[1] - 0.035, _ft[2], 0, 0, 0, 0, 0, 0, 0.28, 0.035, 0.13, 0x2a62c9); P(B, _ft[0] + 0.09, _ft[1] + 0.035, _ft[2], 0, 0, 0, 0, 0, 0, 0.05, 0.03, 0.12, 0x2a62c9); } else P(B, _ft[0] + 0.05, _ft[1] - 0.01, _ft[2], 0, 0, 0, 0, 0, 0, 0.27, 0.1, 0.13, K.boot || 0x0b0b0c); if (K.knee) P(B, _kn[0] + 0.06, _kn[1], _kn[2], 0, 0, 0, 0, 0, 0, 0.1, 0.17, 0.17, K.pad || 0x0d0e11); }
   }
+  _tor.c = tc; _tor.s = ts; _tor.lc = Math.cos(lean); _tor.ls = Math.sin(lean); _tor.y = py; _tor.f = kit ? 0.235 : 0.2;
   const ty = py, T = (ox, oy, oz, sx, sy, sz, hex, mesh) => P(mesh || B, 0, ty, 0, 0, tw, lean, ox, oy, oz, sx, sy, sz, hex);
   T(0, 0.29, 0, W3 ? 0.26 * W3.w : 0.26, 0.6, W3 ? 0.44 * W3.w : 0.44, cloth, cm);
   if (kit) kit.body(u, T);
@@ -572,7 +601,7 @@ function drawUnit(u, top) {
   else { if (g.vest > 0) T(0.01, 0.35, 0, 0.3, 0.42, 0.47, 0x2b2e35); T(-0.2, 0.34, 0, 0.15, 0.4, 0.3, 0x24262c);
     if (R.prim === 'bow') { T(-0.2, 0.4, 0.195, 0.09, 0.44, 0.09, 0x5a3f22); T(-0.2, 0.6, 0.195, 0.1, 0.03, 0.1, 0x2b2018); T(-0.215, 0.68, 0.18, 0.014, 0.14, 0.03, 0xf4f2ea); T(-0.19, 0.67, 0.21, 0.03, 0.12, 0.014, 0xc8102e); T(-0.18, 0.66, 0.175, 0.014, 0.1, 0.03, 0xf4f2ea); } }          // 弓箭手：背囊右邊掛着箭筒
   if (R.x) xWear(u, R, T, false);
-  const headC = kit ? kit.skin[u.id % kit.skin.length] : skin, hp = alive ? clamp(u.pitch || 0, -0.7, 0.7) * 0.5 : 0, hl = lean + hp;                 // 頭跟著瞄準方向點頭
+  const headC = kit ? kit.skin[u.id % kit.skin.length] : skin, hlim = RLIM * (1 - (u.stK || 0)), hp = alive ? clamp(lerp(u.pitch || 0, clamp(u.pitch || 0, -hlim, rlimUp(u.cur, u.stK || 0)), u.lvW || 0), -0.7, 0.7) * 0.5 : 0, hl = lean + hp;                 // 頭跟著瞄準方向點頭；裝填時槍收平了多少（u.lvW，drawHeld 上一幀記下），頭也跟着收
   const H = (ox, oy, oz, sx, sy, sz, hex, mesh) => { _pe.set(0, 0, hl, 'YXZ'); _pq.setFromEuler(_pe); _pv.set(ox, oy - 0.62, oz).applyQuaternion(_pq); P(mesh || B, -Math.sin(lean) * 0.62 + _pv.x, ty + Math.cos(lean) * 0.62 + _pv.y, _pv.z, 0, 0, hl, 0, 0, 0, sx, sy, sz, hex); };
   const near = B === POOL.soft, G = (k, c) => H(0.01, 0.76, 0, 1, 1, 1, c || 0xffffff, POOL[k]), tac = K.knee && !kit, spent = g.maskMax > 0 && !(g.mask > 0), gm = g.mask > 0 || spent;          // near＝近看，用 HEAD_GEO 的幾何；遠的只用幾塊顏色。gm＝戴着防毒面具；spent＝耐久用完了，仍然戴着，只是舊了、髒了
   H(0.01, 0.76, 0, 0.24, 0.27, 0.24, tac && !near ? 0x15181c : headC, S); T(0.005, 0.615, 0, 0.125, 0.13, 0.125, tac ? 0x15181c : headC);          // 頭和頸

@@ -75,6 +75,7 @@ function onPlayerSpawn() { IN.lmbEdge = false; CAM.ang = PL.ang; CAM.pitch = 0; 
 const slotsOf = u => { const R = ROLE[u.role]; return [R.prim, R.sec, R.mel || R.tool, R.nade].filter(Boolean); };
 /* 按住 G 隨時可以擲出去的那一件（沒有就是 null） */
 const thrown = R => [R.prim, R.sec].find(w => lobbed(WCLASS[w])) || null;
+const dryNote = wn => { UI.dry = 0.4; UI.dryW = wn; };          // 這一件用光了（jet＝車上的水炮）：畫面提示，見 dryTxt
 function playerSlot(n) {
   const u = PL; if (!u.alive || u.veh || u.cata || u.busy > 0) return; const wn = slotsOf(u)[n]; if (!wn || u.cur === wn) return;
   u.slot = n; u.cur = wn; u.draw = 0; u.wind = 0; u.heal = 0; CAM.swT = 0.26; BLD.hold = 0; BLD.lock = null; sfx('ui', u.x, u.z, 0.5);
@@ -168,7 +169,7 @@ function playerTick(dt) {
   /* 按住 K：重新部署 */
   if (K.KeyK) { BLD.kHold += dt; if (BLD.kHold >= 0.7) { BLD.kHold = 0; K.KeyK = false; UI.selfDown = true; redeploy(u); return; } } else BLD.kHold = 0;
   if (u.veh) { const v = u.veh; BLD.ctx = null; BLD.spot = null; closeWheel(false); u.guard = false;
-    v.thr = (K.KeyW ? 1 : 0) - (K.KeyS ? 1 : 0); v.steer = (K.KeyD ? 1 : 0) - (K.KeyA ? 1 : 0); v.jet = !!v.gun && IN.lmb; if (v.jet && v.dry) UI.dry = 0.4;            /* 水炮車：左鍵噴水，炮塔跟着鏡頭轉 */
+    v.thr = (K.KeyW ? 1 : 0) - (K.KeyS ? 1 : 0); v.steer = (K.KeyD ? 1 : 0) - (K.KeyA ? 1 : 0); v.jet = !!v.gun && IN.lmb; if (v.jet && v.dry) dryNote('jet');            /* 水炮車：左鍵噴水，炮塔跟着鏡頭轉 */
     const cab = vehView(v) === 2; if (cab) { CAM.ang += angDiff(v.ang, CAM.va); CAM.ang = v.ang + clamp(angDiff(CAM.ang, v.ang), -1.8, 1.8); } CAM.va = v.ang; CAM.whl += (v.steer * 1.5 * (0.45 + 0.55 / (1 + Math.abs(v.spd) * 0.12)) - CAM.whl) * Math.min(1, dt * 7);          // 坐在車廂裡：頭跟着車身轉，最多望到側面後一點。whl＝方向盤扭了多少
     if (Math.abs(v.spd) > 2 && performance.now() - IN.lastLook > 1200 && !v.jet && vehView(v) !== 1) CAM.ang += angDiff(v.ang, CAM.ang) * Math.min(1, dt * 2.2);
     u.ang = v.ang; { const to = v.gun && IN.rmb ? 1 : 0; CAM.ads = lerp(CAM.ads, to, Math.min(1, dt * 11)); if (!to && CAM.ads < 0.012) CAM.ads = 0; }
@@ -212,15 +213,15 @@ function playerTick(dt) {
   if (trig && down && CAM.runK > 0.3) return;          // 奔跑時槍垂在身旁，要先舉回身前。按下的那一下留着，舉好就打
   if (W.load) xTrigger(u, wn, W, ws, dir, down);          // 步槍、火箭筒、無後坐力炮（20XX）
   else if (W.melee) { if (down && !fireW(u, wn, dir) && ws.cd <= 0 && u.stam < CFG.STAM.cost[wn]) UI.noStam = 0.4; }
-  else if (W.cut && !gDown && u.wind <= 0) { if (down && !fireW(u, wn, null) && ws.cd <= 0) { if (ws.mag > 0) UI.noStam = 0.4; else UI.dry = 0.4; } }          // 美工刀：左鍵近身劃，按 G 才是擲
+  else if (W.cut && !gDown && u.wind <= 0) { if (down && !fireW(u, wn, null) && ws.cd <= 0) { if (ws.mag > 0) UI.noStam = 0.4; else dryNote(wn); } }          // 美工刀：左鍵近身劃，按 G 才是擲
   else if (cls === 'bow') {            // 按住拉弓，放開射出
     if (down) { if (ws.cd <= 0) u.draw = Math.min(1, u.draw + dt / W.drawT); } else if (u.draw > 0) { if (u.draw >= 0.3 && fireW(u, wn, dir, u.draw)) CAM.kick += 0.012; u.draw = 0; } }
   else if (cls === 'sling') {          // 按住連發
     if (down) { u.draw = Math.min(1, u.draw + dt / 0.26); if (u.draw >= 1 && ws.cd <= 0) { if (fireW(u, wn, dir, 1)) { CAM.kick += 0.008; u.draw = 0; } } } else u.draw = 0; }
   else if (lobbed(cls)) {           // 按住蓄力（看落點），放開擲出
-    const tired = u.stam < (CFG.STAM.cost[wn] || 0), has = ws && (!W.mag || ws.mag > 0) && !tired; if (down && ws && ws.cd <= 0 && !has) { if (tired) UI.noStam = 0.4; else UI.dry = 0.4; }
+    const tired = u.stam < (CFG.STAM.cost[wn] || 0), has = ws && (!W.mag || ws.mag > 0) && !tired; if (down && ws && ws.cd <= 0 && !has) { if (tired) UI.noStam = 0.4; else dryNote(wn); }
     if (down && has && ws.cd <= 0) u.wind = Math.min(1, u.wind + dt / 0.3); else if (!down && u.wind > 0) { if (fireW(u, wn, dir, 1)) CAM.kick += 0.012; u.wind = 0; } else if (!has) u.wind = 0; }
-  else if (cls === 'spray') { if (down && !sprayW(u, wn, dir, dt)) UI.dry = 0.4; }          // 按住連續噴
+  else if (cls === 'spray') { if (down && !sprayW(u, wn, dir, dt)) dryNote(wn); }          // 按住連續噴
   else if (down) { if (ws && ws.rel > 0 && ws.mag > 0 && IN.lmbEdge) stopReload(ws, W);          // 裝到一半想開火：停止裝填，收尾那一步做完就可以打
     else if (fireW(u, wn, dir)) CAM.kick += wn === 'rubber' ? 0.035 : wn === 'pepperball' ? 0.007 : 0.022; }
   IN.lmbEdge = false;
@@ -399,7 +400,7 @@ function drawWorldObjects() {
     const d = Math.abs(u.x - px) + Math.abs(u.z - pz); if (d > 420) continue;
     const V = u === PL ? u : unitView(u);
     if (fp && u !== PL && u.alive && u.side === PL.side && d < 2 && camInside(u, V, px, py, pz)) continue;          // 同一方的人玩家可以直接穿過去（見 separate）：鏡頭在他的身體裡面就不畫，否則滿畫面都是模型的內側。對方的人會把玩家擋開，照常畫
-    lod(d < (SH.uHi.value ? 55 : 14) || (lens && xInLens(u))); if (lit) _tint = litAt(u.x, u.y, u.z); drawUnit(u); _tint = 1; if (d < 90) castAdd(u, V.x, u.y, V.z);
+    lod(d < (SH.uHi.value ? G3.q.lod : 14) || (lens && xInLens(u))); if (lit) _tint = litAt(u.x, u.y, u.z); drawUnit(u); _tint = 1; if (d < 90) castAdd(u, V.x, u.y, V.z);
     if (u.alive && u !== PL && mate(u, PL.side)) { if (DLC.on) xMarker(u, markK(d)); else drawMarker(u, PL.side === 'pol' ? 0x4aa3ff : 0xf2c230, markK(d)); }
   }
   for (let v$i = 0, v$a = GS.vehs, v; (v = v$a[v$i]); v$i++) if (!v.dead) { const C = CFG.VEH[v.kind]; blobAdd(v.x, v.y, v.z, C.len * 1.3, C.wid * 1.7, v.ang); }

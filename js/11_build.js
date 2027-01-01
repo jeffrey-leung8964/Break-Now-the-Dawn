@@ -67,7 +67,7 @@ function canvasTex(w, h, draw, repeat) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat[0], repeat[1]); }
-  t.anisotropy = 4; return t;
+  t.anisotropy = G3.q ? G3.q.aniso : 4; return t;
 }
 /* 工廠大廈一個開了閘的上落貨位：平貼在外牆上的一幅「室內」，按透視畫出地面、天花、兩邊的牆、盡頭的牆，再加一支光管和幾個紙箱；頂上是捲起了的閘。
    (x, z) 是閘的正中，(dx, dz) 沿牆，(nx, nz) 向街 */

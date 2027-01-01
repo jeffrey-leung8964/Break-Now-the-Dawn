@@ -3,7 +3,7 @@
    兩邊用同一個引擎。20XX 的程式、樣式和地圖都在 js/dlc/、css/dlc.css、data/hk20xx_*.js，玩家第一次進入時才下載；
    兵種、武器、載具和行動登記在同一批表裡（帶 x 記號），按現在在哪一個入口（DLC.on）分開列出。存檔也各自獨立。
    ========================================================================== */
-const DLC = { on: false, ready: false, busy: false, err: false, got: {}, maps: [], base: null, sel: null, wdraw: {}, veh: {}, pose: {} };          // got：已經載入的檔案；maps：20XX 的地圖清單；base／sel：兩邊各自選中的地圖和兵種；其餘三項是武器、載具的模型和持械的姿勢
+const DLC = { on: false, ready: false, busy: false, err: false, got: {}, maps: [], base: null, sel: null, wdraw: {}, veh: {}, pose: {}, anchor: {} };          // got：已經載入的檔案；maps：20XX 的地圖清單；base／sel：兩邊各自選中的地圖和兵種；其餘四項是武器、載具的模型、持械的姿勢、裝填時左手的定位點
 const DLC_FILES = ['js/dlc/x10_data.js', 'js/dlc/x15_maps.js', 'js/dlc/x20_rules.js', 'js/dlc/x22_tank.js', 'js/dlc/x23_nade.js', 'js/dlc/x25_train.js', 'js/dlc/x30_models.js', 'js/dlc/x40_maps.js', 'js/dlc/x45_kit.js', 'js/dlc/x50_scenes.js', 'js/dlc/x51_ch1.js', 'js/dlc/x52_ch2.js', 'js/dlc/x53_ch3.js', 'js/dlc/x54_ch4.js', 'js/dlc/x55_boss.js', 'js/dlc/x56_bear.js', 'js/dlc/x58_codex.js', 'js/dlc/x60_ui.js', 'js/dlc/x70_audio.js', 'js/dlc/x90_init.js'];
 /* 選圖畫面列出的地圖；難度、人數、沙盒規則這些選項放在哪一份存檔 */
 const edMaps = () => DLC.on ? DLC.maps : MAP_LIST, edOpt = () => DLC.on ? DLC.store.opt : SAVE.opt, edRate = () => DLC.on ? DLC.store.rate : SAVE.rate;

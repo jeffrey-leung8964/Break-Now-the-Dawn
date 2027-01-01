@@ -2,7 +2,7 @@
    元朗的老婆餅、將軍澳的熄燈和悼念處。物件由地圖設計放好（cityProp），進行中的狀態全部在 GS.sc，每一局重新開始。 */
 function sceneStart() { GS.sc = { cakeT: 0, box: null }; if (DLC.on) return xSceneStart(); if (WD.dark) GS.sc.dark = { st: 0, t: 0 }; }
 function sceneClear() { const S = GS.sc; if (!S) return; if (S.box) G3.scene.remove(S.box.m); GS.sc = null; }
-function sceneTick(dt) { const S = GS.sc; if (!S) return; if (DLC.on) return xTick(dt); if (S.dark) darkTick(S.dark, dt); if (WD.candles) candleTick(dt); if (S.box) cakeBoxTick(S.box, dt); }
+function sceneTick(dt) { const S = GS.sc; if (!S) return; if (DLC.on) return xTick(dt); if (S.dark) darkTick(S.dark, dt); if (WD.candles) candleTick(dt); if (WD.deco) natDayTick(dt); if (S.box) cakeBoxTick(S.box, dt); }
 
 /* ---------- 元朗：老婆餅 ---------- */
 const CAKE = { r: 3.4, heal: 0.25, wait: 40 };          // 離門口多近、回復生命上限的幾成、隔多少秒才有下一盒
@@ -27,6 +27,72 @@ function cakeBoxMesh() {
 }
 function cakeBoxTick(q, dt) { q.t += dt; const c = G3.camera, k = Math.min(1, q.t / 0.25), o = q.t > 1.5 ? (q.t - 1.5) / 0.3 : 0; if (o >= 1 || !PL.alive) { G3.scene.remove(q.m); GS.sc.box = null; return; }
   const cp = Math.cos(CAM.pitch), fx0 = Math.cos(CAM.ang), fz0 = Math.sin(CAM.ang), d = 0.62, y = -0.3 - 0.35 * (1 - k) - 0.4 * o; q.m.position.set(c.position.x + fx0 * d * cp - fz0 * -0.16, c.position.y + y + Math.sin(CAM.pitch) * d, c.position.z + fz0 * d * cp + fx0 * -0.16); q.m.rotation.set(0.35, Math.PI / 2 - CAM.ang + Math.PI, 0, 'YXZ'); q.m.updateMatrixWorld(true); }
+
+/* ---------- 十一國殤大遊行：沿途的國慶裝飾 ----------
+   遊行路線＝各防區的據點順着連成的折線。兩旁 lane 米內的街燈各掛一對旗（伸向馬路的是國旗，另一邊是區旗），欄杆每隔一段掛一幅紅底黃字的橫額。
+   抗爭者的近戰武器、投擲物、箭、彈珠、火和爆炸都可以把它們弄下來（decoDown）。行動模式每件 pts 分；每拆 per 件，進攻的抗爭者兵力加一份（每隊 16 人為一份）。
+   車撞倒街燈、撞爛欄杆，上面的跟着沒有了，不算是誰拆的。
+   WD.deco＝{ list：每一件 { x, y, z 中心, y0 地面, ax, az 它伸展的方向, hl, hh 半長、半高, m 它用的實例化網格, i 實例編號, gone }, lamp：街燈編號 → 掛在上面的一件, n：抗爭者拆了多少件, t：多久之後再查一次火 } */
+const NATDAY = { lane: 60, y: 3.3, fw: 1.5, fh: 1, gap: 0.15, bw: 5, bh: 0.72, by: 0.6, every: 2, pts: 25, per: 3, words: ['熱烈慶祝中華人民共和國成立七十周年', '慶祝國慶七十周年'] };
+function natDayBuild(M) {
+  const N = NATDAY, pts = OPS[M.id].S.map(s => s.o[0]), root = WD.root, list = [], lamp = new Map();
+  const off = (x, z) => { let b = 1e9; for (let i = 0; i + 1 < pts.length; i++) { const ax = pts[i][0], az = pts[i][1], dx = pts[i + 1][0] - ax, dz = pts[i + 1][1] - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1); b = Math.min(b, hyp(x - ax - dx * t, z - az - dz * t)); } return b; };
+  const inst = (geo, mat, n, own) => { const m = new THREE.InstancedMesh(geo, mat, n); m.frustumCulled = false; m.userData.own = own; root.add(m); return m; }, mt = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1), v = new THREE.Vector3();
+  const L = []; WD.lamps.forEach((l, i) => { if (off(l[0], l[2]) < N.lane) L.push(i); });
+  if (L.length) {            // 旗：橫杆穿過燈柱，和燈臂同一個方向；布只有一層，背面看是反的，和真旗一樣
+    const cx = N.gap + N.fw / 2, cloth = k => new THREE.MeshBasicMaterial({ map: flagTex(k), side: THREE.DoubleSide }), rod = new Batch(); rod.box(0, N.y + N.fh / 2 + 0.03, 0, cx * 2 + N.fw, 0.04, 0.04, 0, lin(0x7d8488));
+    const ms = [inst(new THREE.PlaneGeometry(N.fw, N.fh).rotateY(Math.PI).translate(-cx, N.y, 0), cloth('prc'), L.length, true), inst(new THREE.PlaneGeometry(N.fw, N.fh).translate(cx, N.y, 0), cloth('hksar'), L.length, true), inst(rod.mesh(G3.mat.plain).geometry, G3.mat.plainI, L.length, false)];
+    L.forEach((li, i) => { const l = WD.lamps[li]; q.setFromAxisAngle(up, l[3]); mt.compose(v.set(l[0], l[1], l[2]), q, one); for (const m of ms) m.setMatrixAt(i, mt);
+      const d = { x: l[0], y: l[1] + N.y, z: l[2], y0: l[1], ax: Math.cos(l[3]), az: -Math.sin(l[3]), hl: cx + N.fw / 2, hh: N.fh / 2, m: ms, i, gone: false }; list.push(d); lamp.set(li, d); }); }
+  const R = [], fr = WD.frail.filter(e => e.k === 'rail'); let k = 0; WD.rails.forEach((r, j) => { if (off(r[0], r[1]) < N.lane && k++ % N.every === 0) R.push(j); });
+  if (R.length) {            // 橫額：欄杆兩面各一幅，字都是正的；幾款字句畫在同一張貼圖上，一款一行
+    const W = N.words.length, CJK = '"PingFang HK","Noto Sans HK","Noto Sans CJK HK","Microsoft JhengHei",sans-serif', tex = canvasTex(1024, 148 * W, (g, w) => { g.textAlign = 'center'; g.textBaseline = 'middle';
+      N.words.forEach((s, i) => { const y = i * 148, fs = Math.min(100, Math.floor((w - 90) / s.length)); g.fillStyle = '#c8102e'; g.fillRect(0, y, w, 148); g.fillStyle = '#ffde00'; g.fillRect(0, y + 8, w, 4); g.fillRect(0, y + 136, w, 4); g.font = '900 ' + fs + 'px ' + CJK; g.fillText(s, w / 2, y + 77, w - 60); }); });
+    const x = N.bw / 2, lo = N.by - N.bh / 2, hi = N.by + N.bh / 2, geo = i => { const g = new THREE.BufferGeometry(), v0 = 1 - (i + 1) / W, v1 = 1 - i / W;
+      g.setAttribute('position', new THREE.Float32BufferAttribute([-x, lo, 0.06, x, lo, 0.06, x, hi, 0.06, -x, hi, 0.06, x, lo, -0.06, -x, lo, -0.06, -x, hi, -0.06, x, hi, -0.06], 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute([0, v0, 1, v0, 1, v1, 0, v1, 0, v0, 1, v0, 1, v1, 0, v1], 2)); g.setIndex([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7]); return g; };
+    const mat = new THREE.MeshBasicMaterial({ map: tex }), ms = N.words.map((s, i) => inst(geo(i), mat, Math.ceil(R.length / W), i === 0));
+    R.forEach((rj, n) => { const r = WD.rails[rj], y0 = WD.yT(r[0], r[1]), m = ms[n % W], i = (n / W) | 0; q.setFromAxisAngle(up, r[2]); mt.compose(v.set(r[0], y0, r[1]), q, one); m.setMatrixAt(i, mt);
+      const d = { x: r[0], y: y0 + N.by, z: r[1], y0, ax: Math.cos(r[2]), az: -Math.sin(r[2]), hl: x, hh: N.bh / 2, m: [m], i, gone: false }; list.push(d); if (fr.length === WD.rails.length) fr[rj].hit = () => decoDown(d); });
+    ms.forEach((m, i) => { m.count = Math.ceil((R.length - i) / W); }); }
+  WD.deco = { list, lamp, n: 0, t: 0 };
+}
+/* d 上面最接近 (x, z) 的一點，離 (x, z) 多遠（只看水平） */
+const decoDist = (d, x, z) => { const t = clamp((x - d.x) * d.ax + (z - d.z) * d.az, -d.hl, d.hl); return hyp(d.x + d.ax * t - x, d.z + d.az * t - z); };
+/* 飛行物到了 (x, y, z)：穿過哪一件（沒有就是 null） */
+function decoAt(x, y, z) {
+  for (const d of WD.deco.list) { if (d.gone || Math.abs(y - d.y) > d.hh + 0.3) continue; const dx = x - d.x, dz = z - d.z; if (Math.abs(dx * d.ax + dz * d.az) < d.hl + 0.3 && Math.abs(dz * d.ax - dx * d.az) < 0.45) return d; }
+  return null;
+}
+/* u 揮一下近戰武器（W）夠得着的一件：要面向它、站在同一層；旗掛得高，走到它下面才打得到 */
+function decoSwing(u, W) {
+  const ca = Math.cos(u.ang), sa = Math.sin(u.ang); let best = null, bd = 1e9;
+  for (const d of WD.deco.list) { if (d.gone || Math.abs(d.y0 - u.y) > 1.5) continue; const t = clamp((u.x - d.x) * d.ax + (u.z - d.z) * d.az, -d.hl, d.hl), px = d.x + d.ax * t - u.x, pz = d.z + d.az * t - u.z, l = hyp(px, pz);
+    if (l < bd && l < (d.y - d.y0 > 2 ? 1.8 : W.range + 0.3) && (l < 0.5 || (px * ca + pz * sa) / l > 0.5)) { bd = l; best = d; } }
+  return best;
+}
+/* 爆炸：r 米內的都炸掉 */
+function decoBlast(x, y, z, r, own) { for (const d of WD.deco.list) if (!d.gone && hyp(decoDist(d, x, z), d.y - y) < r) decoDown(d, own, true); }
+/* 火（汽油彈的火、燃燒的雜物）燒到的都燒掉：每四分之一秒查一次。玩家是抗爭者、第一次走近其中一件：提示一次 */
+function natDayTick(dt) {
+  const D = WD.deco, u = PL; if ((D.t -= dt) > 0) return; D.t = 0.25;
+  if (!UI.decoHint && u.isP && u.alive && u.side === 'prot' && !u.veh && D.list.some(d => !d.gone && Math.abs(d.y0 - u.y) < 2.5 && decoDist(d, u.x, u.z) < 9)) { UI.decoHint = true; const k = GS.op ? GS.op.K.per / 16 : 0;
+    logMsg(GS.op ? L('街上的國慶旗和橫額可以拆：每件 ' + NATDAY.pts + ' 分，每拆' + cnNum(NATDAY.per) + '件兵力 +' + k, 'The National Day flags and banners can be torn down: ' + NATDAY.pts + ' points each, and every ' + NATDAY.per + ' add ' + k + (k > 1 ? ' tickets' : ' ticket')) : L('街上的國慶旗和橫額可以拆下來', 'The National Day flags and banners can be torn down'), 'good', 7000); }
+  const burn = (o, own) => { for (const d of D.list) if (!d.gone && Math.abs(d.y0 - o.y) < 2.5 && decoDist(d, o.x, o.z) < o.r) decoDown(d, own, true); };
+  for (const o of GS.zones) if (o.type === 'fire' && !(o.off > GS.t)) burn(o, o.own); for (const b of GS.barrs) if (b.type === 'fire') burn(b, b.own);
+}
+const _dz = new THREE.Matrix4().makeScale(0, 0, 0);
+/* 一件裝飾給弄下來。by＝誰做的：抗爭者才有獎勵，不填（給車撞掉）就不算數；burn＝是燒掉、炸掉的 */
+function decoDown(d, by, burn) {
+  if (d.gone) return; d.gone = true; for (const m of d.m) { m.setMatrixAt(d.i, _dz); m.instanceMatrix.needsUpdate = true; }
+  sfx('whip', d.x, d.z, 0.8); fxDust(d.x, d.y, d.z, 0xc8102e, 5);
+  for (let k = 0, n = Math.max(2, Math.round(8 * FX.rate)); k < n; k++) { const t = rnd(-d.hl, d.hl), x = d.x + d.ax * t, y = d.y + rnd(-d.hh, d.hh), z = d.z + d.az * t;
+    if (burn && k & 1) fx(1, x, y, z, rnd(-0.5, 0.5), rnd(0.6, 1.8), rnd(-0.5, 0.5), rnd(0.3, 0.6), 0.45, 0.1, 0xff8a30, 0.9); else fx(0, x, y, z, rnd(-1.4, 1.4), rnd(-0.2, 1.4), rnd(-1.4, 1.4), rnd(0.6, 1.1), rnd(0.08, 0.15), 0.07, burn ? 0x2b2623 : k & 2 ? 0xffde00 : 0xde2910, 1, 7, 1.2); }
+  if (!by || by.side !== 'prot' || by.dummy || GS.over) return; const D = WD.deco, op = GS.op; D.n++; if (!op) return;
+  opScore(by, NATDAY.pts, '拆下國慶裝飾', 'National Day decoration torn down');
+  if (OPDEF.att !== 'prot' || D.n % NATDAY.per || op.tickets <= 0 || op.ot >= 0) return;          // 兵力已經耗盡（最後一搏）就不再補
+  const k = op.K.per / 16, mine = GS.side === 'prot'; op.tickets += k;
+  logMsg(mine ? L('又拆了' + cnNum(NATDAY.per) + '件國慶裝飾：兵力 +' + k, 'Another ' + NATDAY.per + ' National Day decorations are down: +' + k + (k > 1 ? ' tickets' : ' ticket')) : L('抗爭者又拆了' + cnNum(NATDAY.per) + '件國慶裝飾：對方兵力 +' + k, 'The protesters tore down another ' + NATDAY.per + ' National Day decorations: +' + k + (k > 1 ? ' tickets' : ' ticket') + ' for them'), mine ? 'good' : 'warn');
+}
 
 /* ---------- 將軍澳：街燈熄滅 ----------
    路邊一個電箱短路：先是火花和一下爆響，跟着冒火、冒煙，附近一段街燈（燈頭、地上那圈光）同時熄滅。窗燈、車頭燈、火光、燭光和其他街道不受影響。

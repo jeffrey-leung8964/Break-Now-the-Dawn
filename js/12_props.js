@@ -126,7 +126,8 @@ function lennonDeck(M) {
 }
 function buildProps(M) {
   const B = WD.B, yT = WD.yT, root = WD.root, rng = WD.rng, D = M.design;
-  WD.props = []; WD.ropes = []; WD.wrecks = []; WD.dark = WD.memorial = WD.candles = null;          // 後三樣是各區的特別場景（24_scenes.js）
+  WD.props = []; WD.ropes = []; WD.wrecks = []; WD.dark = WD.memorial = WD.candles = WD.deco = null;          // 後四樣是各區的特別場景（24_scenes.js）
+  if (OPS[M.id] && OPS[M.id].natday) natDayBuild(M);
   const stone = lin(0xcfcbbf), whiteB = lin(0xf1efe8);
   const barrier = (x, z, yaw, colA) => { const y = floorAt(x, z, 99); B.plain.box(x, y + 0.5, z, 1.5, 1.0, 0.55, yaw, colA); setSlabBox(x, z, 1.5, 0.55, yaw, y, y + 1.0, 1.6, 1.0); };
   const W1 = lin(0xe9e7e0), R1 = lin(0xd0392e);

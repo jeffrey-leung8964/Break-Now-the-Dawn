@@ -59,8 +59,8 @@ const CFG = {
   STANCE: { eye:[1.6, 1.1], top:[1.9, 1.4], hip:[0.9, 0.5], speed:[1, 0.55], spread:[1, 0.75], rate: 4.5 },
   STAM: { max:100, regen:15, cost:{ baton:10, stick:8, wrench:12.5, cane:5, machete:11, melonknife:8, brick:6, molotov:7, melon:8, cutter:6 } },   // 每一下用多少體力：滿體力可以連揮警棍 10 下、木棍 12 下、扳手 8 下；用手擲東西花得少一點
   /* 急救包：每次部署帶 n 個。用 t 秒包好，即時回復 heal[0] 點生命，之後每 every 秒再回復 heal[1] 點，共 times 次。包的時候走得慢（slow），不能攻擊、瞄準、舉盾。
-     AI 在生命不多於 aiHp（佔全部生命的幾成）、看不到敵人、最近的敵人在 aiFar 米以外時才用。 */
-  MED: { n: 1, t: 1, heal: [30, 5], every: 5, times: 6, slow: 0.5, aiHp: 0.55, aiFar: 16 },
+     AI 在生命不多於 aiHp（佔全部生命的幾成）、最近的敵人在 aiFar 米以外時用：看不到敵人就馬上包，看得見的話要有 aiLull 秒沒有捱打；開始包紮之後 aiRetry 秒內不會再開始第二次（中途被打斷的話）。 */
+  MED: { n: 1, t: 1, heal: [30, 5], every: 5, times: 6, slow: 0.5, aiHp: 0.7, aiFar: 16, aiLull: 2.5, aiRetry: 3 },
   HEAD_MUL: 1.5, LIMB_MUL: 0.5,           // 打中哪裡：頭 ×1.5（防彈衣擋不到，先扣頭盔）；手腳 ×0.5（甚麼都擋不到，直接扣生命）；軀幹照計，先扣防彈衣。見 zoneOf、hurt
   GANG_MUL: 1.5,           // 圍毆懲罰：警察 10 秒內被兩名不同抗爭者打中，第二下起 +50%（白衣人自己就是一大群，不算）
   VEH: {
@@ -391,10 +391,10 @@ const esc = s => String(s).replace(/[&<>]/g, c => ({ '&':'&amp;', '<':'&lt;', '>
 
 /* ---- 存檔：只用 localStorage，全程不發任何網絡請求 ---- */
 const SAVE_KEY = 'breaknowthedawn.v1';
-const SB_SKY = ['map', 'day', 'dusk', 'night'], SB_SIZE = [0.5, 1, 1.5, 2], SB_PACE = [0.6, 1, 2, 0];          // 沙盒模式可選的天色、每一方的人數倍數、每個據點時限的倍數（0＝不限時）
+const SB_SKY = ['map', 'day', 'dusk', 'night'], SB_SIZE = [0.5, 1, 1.5, 2, 3, 4, 6], SB_PACE = [0.6, 1, 2, 0], OP_SIZE = [32, 64, 128];          // 沙盒模式可選的天色、每一方的人數倍數（一倍＝16 人）、每個據點時限的倍數（0＝不限時）；行動模式可選的總人數
 const SAVE = { best:{},                         // 最佳成績：每張地圖、每個陣營各一項
                rate:{},                         // 最佳評分（0 至 100）：每張地圖、每種模式、每個陣營各一項
-               opt:{ sens:1, fov:78, vol:0.6, lang:'zh', diff:'normal', invertY:false, sway:true, blood:true, arc:true, gfx:'auto', fps:false, opMap:'', op64:false,
+               opt:{ sens:1, fov:78, vol:0.6, lang:'zh', diff:'normal', invertY:false, sway:true, blood:true, arc:true, gfx:'auto', fps:false, opMap:'', opSize:32,
                      sbGoal:'map', sbSky:'map', sbPace:1, sbProt:1, sbPol:1, sbAmmo:false, sbGod:false, sbBuild:false, sbCalm:false, sbVeh:false },      // sb 開頭的是沙盒模式的規則
                gq:{ lv:-1, badN:{} } };      // 自動畫質上次停在哪一級：下次開遊戲直接由那一級開始，不用再由頭試一次
 /* 存檔裡的最佳評分：只收數字，一律收窄到 0 至 100 的整數 */
@@ -404,9 +404,10 @@ function loadSave() {
   try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null') || {}, o = s.opt || {}, d = SAVE.opt, g = s.gq || {};
     const nums = (from, to) => { if (from && typeof from === 'object' && !Array.isArray(from)) for (const k in from) if (typeof from[k] === 'number') to[k] = from[k]; };
     for (const k in d) if (typeof o[k] === typeof d[k]) d[k] = o[k];
+    if (o.op64 === true && o.opSize === undefined) d.opSize = 64;          // 存檔只有 op64（是不是 64 人局）、沒有 opSize：照它的意思
     d.sens = clamp(d.sens, 0.2, 3); d.fov = clamp(d.fov, 60, 100); d.vol = clamp(d.vol, 0, 1);
-    if (d.lang !== 'en') d.lang = 'zh'; if (!Object.keys(CFG.DIFF).includes(d.diff)) d.diff = 'normal'; if (!['auto', 'low', 'mid', 'high'].includes(d.gfx)) d.gfx = 'auto';
-    if (d.sbGoal !== 'free') d.sbGoal = 'map'; if (!SB_SKY.includes(d.sbSky)) d.sbSky = 'map'; if (!SB_PACE.includes(d.sbPace)) d.sbPace = 1; if (!SB_SIZE.includes(d.sbProt)) d.sbProt = 1; if (!SB_SIZE.includes(d.sbPol)) d.sbPol = 1;
+    if (d.lang !== 'en') d.lang = 'zh'; if (!Object.keys(CFG.DIFF).includes(d.diff)) d.diff = 'normal'; if (!['auto', 'low', 'mid', 'high', 'max'].includes(d.gfx)) d.gfx = 'auto';
+    if (d.sbGoal !== 'free') d.sbGoal = 'map'; if (!SB_SKY.includes(d.sbSky)) d.sbSky = 'map'; if (!SB_PACE.includes(d.sbPace)) d.sbPace = 1; if (!SB_SIZE.includes(d.sbProt)) d.sbProt = 1; if (!SB_SIZE.includes(d.sbPol)) d.sbPol = 1; if (!OP_SIZE.includes(d.opSize)) d.opSize = 32;
     nums(s.best, SAVE.best); SAVE.rate = rateIn(s.rate); if (Number.isInteger(g.lv)) SAVE.gq.lv = g.lv; nums(g.badN, SAVE.gq.badN); } catch (e) {}
   LANG = SAVE.opt.lang;
 }

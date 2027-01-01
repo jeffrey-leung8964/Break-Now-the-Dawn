@@ -408,7 +408,7 @@ function poleNear(x, z, y, R) {
 /* 這部車以現在的速度撞不撞得倒第 i 根柱。坦克（hard）連大樹都推得倒 */
 function poleBreaks(i, C, sp) { const k = WD.poles.k[i]; if (C.hard) return WD.poles.id[i] >= 0 && sp >= (k ? 0.8 : 1.6); const h = heavyVeh(C); return k === 2 ? sp >= (h ? POLE.crushLampV : POLE.lampV) : k === 1 && sp >= (h ? POLE.crushTreeV : POLE.treeV); }
 /* 柱向 (fx, fz) 的方向倒下去 */
-function poleFall(i, fx, fz) { const P = WD.poles; if (P.st[i]) return; P.st[i] = 1; P.fall.push({ i, t: 0, fx, fz }); }
+function poleFall(i, fx, fz) { const P = WD.poles; if (P.st[i]) return; P.st[i] = 1; P.fall.push({ i, t: 0, fx, fz }); if (WD.deco && P.k[i] === 2 && WD.deco.lamp.has(P.id[i])) decoDown(WD.deco.lamp.get(P.id[i])); }
 const _ptm = { m: null, q: null, q2: null, a: null, p: null, s: null };
 function updPoles(dt) {
   const P = WD.poles; if (!P || !P.fall.length) return;

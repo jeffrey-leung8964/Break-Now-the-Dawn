@@ -3,7 +3,7 @@
 /* ---------- 上環之戰：示威者由信德中心沿電車路和干諾道西向西走，直到中聯辦外 ---------- */
 OPS.sheungwan = {
   map: 'sheungwan', att: 'prot', waves: 3, park: 1, mood0: 'sum2', len: '15 至 35',
-  size: { 32: { per: 16, tickets: 61, bonus: 15, ot: 45, dur: 480, cap: 0.75 }, 64: { per: 32, tickets: 223, bonus: 28, ot: 60, dur: 600, cap: 0.75 } },
+  size: { 32: { per: 16, tickets: 61, bonus: 15, ot: 45, dur: 480, cap: 0.75 }, 64: { per: 32, tickets: 223, bonus: 28, ot: 60, dur: 600, cap: 0.75 }, 128: { per: 64, tickets: 1138, bonus: 56, ot: 75, dur: 720, cap: 0.75 } },
   score: OP_SCORE,
   zh: '上環之戰', en: 'THE BATTLE OF SHEUNG WAN', enS: 'the Battle of Sheung Wan', subZh: '電車路', subEn: 'The Tram Road', whenZh: '香港 · 2019 年 7 月', whenEn: 'Hong Kong · July 2019',
   bf: [
@@ -38,7 +38,7 @@ OPS.sheungwan = {
 /* ---------- 光復元朗：示威者由水邊村遊樂場沿大馬路走到元朗站外，中途繞入西邊圍 ---------- */
 OPS.yuenlong = {
   map: 'yuenlong', att: 'prot', waves: 3, park: 1, mood0: 'sum', len: '20 至 35',
-  size: { 32: { per: 16, tickets: 87, bonus: 15, ot: 45, dur: 480, cap: 0.75 }, 64: { per: 32, tickets: 278, bonus: 30, ot: 60, dur: 600, cap: 0.75 } },
+  size: { 32: { per: 16, tickets: 87, bonus: 15, ot: 45, dur: 480, cap: 0.75 }, 64: { per: 32, tickets: 278, bonus: 30, ot: 60, dur: 600, cap: 0.75 }, 128: { per: 64, tickets: 944, bonus: 60, ot: 75, dur: 720, cap: 0.75 } },
   score: OP_SCORE,
   zh: '光復元朗', en: 'RECLAIM YUEN LONG', enS: 'Reclaim Yuen Long', subZh: '大馬路', subEn: 'Main Road', whenZh: '香港 · 2019 年 7 月 27 日', whenEn: 'Hong Kong · July 27, 2019',
   bf: [
@@ -74,7 +74,7 @@ OPS.yuenlong = {
 /* ---------- 荃灣之戰：警方由楊屋道推進，經大河道走入沙咀道、海壩街的舊市區 ---------- */
 OPS.tsuenwan = {
   map: 'tsuenwan', att: 'pol', waves: 3, park: 1, mood0: 'wet', len: '20 至 35',
-  size: { 32: { per: 16, tickets: 114, bonus: 15, ot: 45, dur: 480, cap: 0.75 }, 64: { per: 32, tickets: 130, bonus: 38, ot: 60, dur: 600, cap: 0.45 } },
+  size: { 32: { per: 16, tickets: 114, bonus: 15, ot: 45, dur: 480, cap: 0.75 }, 64: { per: 32, tickets: 130, bonus: 38, ot: 60, dur: 600, cap: 0.45 }, 128: { per: 64, tickets: 261, bonus: 76, ot: 75, dur: 720, cap: 0.45 } },
   score: OP_SCORE,
   zh: '荃灣之戰', en: 'THE BATTLE OF TSUEN WAN', enS: 'the Battle of Tsuen Wan', subZh: '闊路與窄街', subEn: 'Wide Roads, Narrow Streets', whenZh: '香港 · 2019 年 8 月及 10 月', whenEn: 'Hong Kong · August and October 2019',
   bf: [
@@ -108,7 +108,7 @@ OPS.tsuenwan = {
 /* ---------- 觀塘之戰：示威者由駿業街沿海濱道、偉業街向西走，終點是九龍灣的零碳天地外 ---------- */
 OPS.kwuntong = {
   map: 'kwuntong', att: 'prot', waves: 3, park: 1, mood0: 'cwb', len: '30 至 50',
-  size: { 32: { per: 16, tickets: 117, bonus: 15, ot: 45, dur: 480, cap: 0.75 }, 64: { per: 32, tickets: 360, bonus: 30, ot: 60, dur: 600, cap: 0.75 } },
+  size: { 32: { per: 16, tickets: 117, bonus: 15, ot: 45, dur: 480, cap: 0.75 }, 64: { per: 32, tickets: 360, bonus: 30, ot: 60, dur: 600, cap: 0.75 }, 128: { per: 64, tickets: 1739, bonus: 60, ot: 75, dur: 720, cap: 0.75 } },
   score: OP_SCORE,
   zh: '觀塘之戰', en: 'THE BATTLE OF KWUN TONG', enS: 'the Battle of Kwun Tong', subZh: '工廠區', subEn: 'The Factory Blocks', whenZh: '香港 · 2019 年 8 月 24 日', whenEn: 'Hong Kong · August 24, 2019',
   bf: [
@@ -147,7 +147,7 @@ OPS.kwuntong = {
 /* ---------- 旺角 → 黃大仙：一夜之間由彌敦道走到龍翔道，方向固定向東 ---------- */
 OPS.wongtaisin = {
   map: 'wongtaisin', att: 'prot', waves: 3, park: 1, mood0: 'neon', len: '45 至 85',
-  size: { 32: { per: 16, tickets: 176, bonus: 15, ot: 45, dur: 480, cap: 0.3 }, 64: { per: 32, tickets: 750, bonus: 30, ot: 60, dur: 600, cap: 0.45 } },
+  size: { 32: { per: 16, tickets: 176, bonus: 15, ot: 45, dur: 480, cap: 0.3 }, 64: { per: 32, tickets: 750, bonus: 30, ot: 60, dur: 600, cap: 0.45 }, 128: { per: 64, tickets: 2366, bonus: 60, ot: 75, dur: 720, cap: 0.45 } },
   score: OP_SCORE,
   zh: '旺角 → 黃大仙', en: 'MONG KOK TO WONG TAI SIN', enS: 'Mong Kok to Wong Tai Sin', subZh: '向東走', subEn: 'Heading East', whenZh: '香港 · 2019 年 8 月 3 日至 4 日', whenEn: 'Hong Kong · August 3–4, 2019',
   bf: [
@@ -195,7 +195,7 @@ OPS.wongtaisin = {
 /* ---------- 圍魏救趙：聲援理大的人群由旺角南沿彌敦道走到佐敦，終點在加士居道天橋上下，始終留在校園以外 ---------- */
 OPS.yaumatei = {
   map: 'yaumatei', att: 'prot', waves: 3, park: 1, mood0: 'op0', len: '15 至 35',
-  size: { 32: { per: 16, tickets: 78, bonus: 15, ot: 45, dur: 480, cap: 0.75 }, 64: { per: 32, tickets: 278, bonus: 28, ot: 60, dur: 600, cap: 0.75 } },
+  size: { 32: { per: 16, tickets: 78, bonus: 15, ot: 45, dur: 480, cap: 0.75 }, 64: { per: 32, tickets: 278, bonus: 28, ot: 60, dur: 600, cap: 0.75 }, 128: { per: 64, tickets: 1077, bonus: 56, ot: 75, dur: 720, cap: 0.75 } },
   score: OP_SCORE, resZh: '本局結果', resEn: 'THIS MATCH',
   zh: '圍魏救趙', en: 'OPERATION RESCUE POLYU', enS: 'Operation Rescue PolyU', subZh: '校園之外', subEn: 'Outside the Campus', whenZh: '香港 · 2019 年 11 月 18 日', whenEn: 'Hong Kong · November 18, 2019',
   bf: [
@@ -229,7 +229,7 @@ OPS.yaumatei = {
 /* ---------- 深水埗之戰：下午由楓樹街遊樂場沿長沙灣道走到欽州街，入夜圍住深水埗警署外的街口 ---------- */
 OPS.shamshuipo = {
   map: 'shamshuipo', att: 'prot', waves: 3, park: 1, mood0: 'sum2', len: '15 至 30',
-  size: { 32: { per: 16, tickets: 66, bonus: 15, ot: 45, dur: 480, cap: 0.75 }, 64: { per: 32, tickets: 256, bonus: 28, ot: 60, dur: 600, cap: 0.75 } },
+  size: { 32: { per: 16, tickets: 66, bonus: 15, ot: 45, dur: 480, cap: 0.75 }, 64: { per: 32, tickets: 256, bonus: 28, ot: 60, dur: 600, cap: 0.75 }, 128: { per: 64, tickets: 1236, bonus: 56, ot: 75, dur: 720, cap: 0.75 } },
   score: OP_SCORE,
   zh: '深水埗之戰', en: 'THE BATTLE OF SHAM SHUI PO', enS: 'the Battle of Sham Shui Po', subZh: '排檔', subEn: 'The Stalls', whenZh: '香港 · 2019 年 8 月', whenEn: 'Hong Kong · August 2019',
   bf: [
@@ -261,7 +261,7 @@ OPS.shamshuipo = {
 /* ---------- 屯門之戰：警方由 V City 對開沿鄉事會路推進，經公園和輕鐵站，最後到大會堂、屯喜路一帶 ---------- */
 OPS.tuenmun = {
   map: 'tuenmun', att: 'pol', waves: 3, park: 1, mood0: 'cwb', len: '20 至 35',
-  size: { 32: { per: 16, tickets: 108, bonus: 15, ot: 45, dur: 480, cap: 0.75 }, 64: { per: 32, tickets: 155, bonus: 38, ot: 60, dur: 600, cap: 0.45 } },
+  size: { 32: { per: 16, tickets: 108, bonus: 15, ot: 45, dur: 480, cap: 0.75 }, 64: { per: 32, tickets: 155, bonus: 38, ot: 60, dur: 600, cap: 0.45 }, 128: { per: 64, tickets: 399, bonus: 76, ot: 75, dur: 720, cap: 0.45 } },
   score: OP_SCORE,
   zh: '屯門之戰', en: 'THE BATTLE OF TUEN MUN', enS: 'the Battle of Tuen Mun', subZh: '河邊', subEn: 'By the River', whenZh: '香港 · 2019 年 9 月及 10 月', whenEn: 'Hong Kong · September and October 2019',
   bf: [
@@ -294,7 +294,7 @@ OPS.tuenmun = {
 };
 /* ---------- 北角之戰：白衣人由天后沿英皇道的電車路推進，經炮台山到明園西街和新光戲院外。攻方以白衣人為主，警察只有四個（編成見 CFG.GANG_N） ---------- */
 OPS.northpoint = {
-  map: 'northpoint', att: 'pol', gang: 1, waves: 3, park: 1, mood0: 'polyu', len: '25 至 45',
+  map: 'northpoint', att: 'pol', gang: 1, max: 64, waves: 3, park: 1, mood0: 'polyu', len: '25 至 45',          // max：白衣人以近身武器為主，人再多就攻不進去，這一場最多 64 人
   size: { 32: { per: 16, tickets: 211, bonus: 18, ot: 45, dur: 480, cap: 0.75 }, 64: { per: 32, tickets: 519, bonus: 40, ot: 60, dur: 600, cap: 0.45 } },
   score: OP_SCORE,
   zh: '北角之戰', en: 'THE BATTLE OF NORTH POINT', enS: 'the Battle of North Point', subZh: '叮叮', subEn: 'Ding Ding', whenZh: '香港 · 2019 年 8 月及 9 月', whenEn: 'Hong Kong · August and September 2019',
@@ -331,7 +331,7 @@ OPS.northpoint = {
 /* ---------- 將軍澳之戰：警方由車站沿唐俊街走到唐明街和尚德邨外。據點和出生位置全部離開悼念處三十米以上 ---------- */
 OPS.tko = {
   map: 'tko', att: 'pol', waves: 3, park: 1, mood0: 'op0n', len: '15 至 25',
-  size: { 32: { per: 16, tickets: 98, bonus: 15, ot: 45, dur: 480, cap: 0.75 }, 64: { per: 32, tickets: 150, bonus: 40, ot: 60, dur: 600, cap: 0.45 } },
+  size: { 32: { per: 16, tickets: 98, bonus: 15, ot: 45, dur: 480, cap: 0.75 }, 64: { per: 32, tickets: 150, bonus: 40, ot: 60, dur: 600, cap: 0.45 }, 128: { per: 64, tickets: 353, bonus: 80, ot: 75, dur: 720, cap: 0.45 } },
   score: OP_SCORE,
   zh: '將軍澳之戰', en: 'THE BATTLE OF TSEUNG KWAN O', enS: 'the Battle of Tseung Kwan O', subZh: '燭光', subEn: 'Candlelight', whenZh: '香港 · 2019 年 11 月 8 日晚', whenEn: 'Hong Kong · The Night of November 8, 2019',
   bf: [
@@ -363,7 +363,7 @@ OPS.tko = {
 /* ---------- 沙田之戰：警方由沙燕橋過河，經源禾路到大會堂和公園，最後到沙田正街 ---------- */
 OPS.shatin = {
   map: 'shatin', att: 'pol', waves: 3, park: 1, mood0: 'sum', len: '20 至 35',
-  size: { 32: { per: 16, tickets: 136, bonus: 15, ot: 45, dur: 480, cap: 0.75 }, 64: { per: 32, tickets: 190, bonus: 38, ot: 60, dur: 600, cap: 0.38 } },
+  size: { 32: { per: 16, tickets: 136, bonus: 15, ot: 45, dur: 480, cap: 0.75 }, 64: { per: 32, tickets: 190, bonus: 38, ot: 60, dur: 600, cap: 0.38 }, 128: { per: 64, tickets: 431, bonus: 76, ot: 75, dur: 720, cap: 0.38 } },
   score: OP_SCORE,
   zh: '沙田之戰', en: 'THE BATTLE OF SHA TIN', enS: 'the Battle of Sha Tin', subZh: '城門河', subEn: 'Shing Mun River', whenZh: '香港 · 2019 年 7 月至 10 月', whenEn: 'Hong Kong · July to October 2019',
   bf: [
@@ -397,7 +397,7 @@ OPS.shatin = {
 /* ---------- 葵芳之戰：警方由葵涌警署外出發，繞過葵芳站，打到新都會廣場外的路口 ---------- */
 OPS.kwaifong = {
   map: 'kwaifong', att: 'pol', waves: 3, park: 1, mood0: 'op0', len: '15 至 30',
-  size: { 32: { per: 16, tickets: 115, bonus: 15, ot: 45, dur: 480, cap: 0.75 }, 64: { per: 32, tickets: 140, bonus: 36, ot: 60, dur: 600, cap: 0.45 } },
+  size: { 32: { per: 16, tickets: 115, bonus: 15, ot: 45, dur: 480, cap: 0.75 }, 64: { per: 32, tickets: 140, bonus: 36, ot: 60, dur: 600, cap: 0.45 }, 128: { per: 64, tickets: 356, bonus: 72, ot: 75, dur: 720, cap: 0.45 } },
   score: OP_SCORE,
   zh: '葵芳之戰', en: 'THE BATTLE OF KWAI FONG', enS: 'the Battle of Kwai Fong', subZh: '兩層街道', subEn: 'Two Levels', whenZh: '香港 · 2019 年 7 月至 11 月', whenEn: 'Hong Kong · July to November 2019',
   bf: [
@@ -430,7 +430,7 @@ OPS.kwaifong = {
 /* ---------- 光復上水：示威者由石湖墟的舊街走到上水廣場、上水站外，終點是北區大會堂外的龍運街 ---------- */
 OPS.sheungshui = {
   map: 'sheungshui', att: 'prot', waves: 3, park: 1, mood0: 'sum', len: '10 至 20',
-  size: { 32: { per: 16, tickets: 59, bonus: 15, ot: 45, dur: 480, cap: 0.75 }, 64: { per: 32, tickets: 151, bonus: 35, ot: 60, dur: 600, cap: 0.45 } },
+  size: { 32: { per: 16, tickets: 59, bonus: 15, ot: 45, dur: 480, cap: 0.75 }, 64: { per: 32, tickets: 151, bonus: 35, ot: 60, dur: 600, cap: 0.45 }, 128: { per: 64, tickets: 420, bonus: 70, ot: 75, dur: 720, cap: 0.45 } },
   score: OP_SCORE,
   zh: '光復上水', en: 'RECLAIM SHEUNG SHUI', enS: 'Reclaim Sheung Shui', subZh: '舊墟', subEn: 'The Old Market Town', whenZh: '香港 · 2019 年 7 月 13 日', whenEn: 'Hong Kong · July 13, 2019',
   bf: [
@@ -462,7 +462,7 @@ OPS.sheungshui = {
 /* ---------- 天水圍之戰：示威者由天湖路沿天耀路走到警署和輕鐵站，再到天福路、天水圍站外 ---------- */
 OPS.tinshuiwai = {
   map: 'tinshuiwai', att: 'prot', waves: 3, park: 1, mood0: 'tst', len: '10 至 25',
-  size: { 32: { per: 16, tickets: 37, bonus: 15, ot: 45, dur: 480, cap: 0.75 }, 64: { per: 32, tickets: 142, bonus: 30, ot: 60, dur: 600, cap: 0.75 } },
+  size: { 32: { per: 16, tickets: 37, bonus: 15, ot: 45, dur: 480, cap: 0.75 }, 64: { per: 32, tickets: 142, bonus: 30, ot: 60, dur: 600, cap: 0.75 }, 128: { per: 64, tickets: 605, bonus: 60, ot: 75, dur: 720, cap: 0.75 } },
   score: OP_SCORE,
   zh: '天水圍之戰', en: 'THE BATTLE OF TIN SHUI WAI', enS: 'the Battle of Tin Shui Wai', subZh: '輕鐵站', subEn: 'The Light Rail Stop', whenZh: '香港 · 2019 年 8 月 5 日', whenEn: 'Hong Kong · August 5, 2019',
   bf: [

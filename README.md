@@ -1,6 +1,6 @@
 # 黎明來到 · Break Now the Dawn
 
-<p align="center"><sub>v1.0.1</sub></p>
+<p align="center"><sub>v1.0.2</sub></p>
 
 [繁體中文](#簡介) · [English](#about) · [立即遊玩 · Play online](https://jeffrey-leung8964.github.io/Break-Now-the-Dawn/)
 
@@ -25,24 +25,24 @@
 ## 十九個現場
 
 - **七一立法會**（2019.07.01，中環至金鐘） — 由遮打花園和滙豐門口出發，經美國銀行中心走到添美道，再打進立法會的議事廳。
-- **十一國殤大遊行**（2019.10.01，銅鑼灣至灣仔） — 遊行不獲批准，人群照樣由銅鑼灣出發。由維多利亞公園一路向西，經中央圖書館、怡和街的圓形天橋、崇光門口、避風塘、灣仔運動場、灣仔碼頭、金紫荊廣場、灣仔政府大樓和修頓球場，最後到軍器廠街的警察總部。當日的遊行沿軒尼詩道走到中環，遊戲的路線則繞經海旁。
-- **九龍大遊行**（2019.10.20，尖沙咀） — 警方由尖沙咀警署沿彌敦道向南推進，經過清真寺、北京道、梳士巴利道，直到天星碼頭旁的鐘樓。
-- **中大保衛戰**（2019.11.12，沙田馬料水） — 二號橋是唯一的通道，抗爭者守住橋頭和夏鼎基運動場。
-- **理大圍城**（2019.11.17，紅磡） — 警方分兩路合圍，在柯士甸道口會合，經暢運道天橋和正門攻入紅磚校園，一直打到 Z 座。最後一道防線在校園北面的漆咸道北天橋底。
+- **光復上水**（2019.07.13／11.13，上水） — 由石湖墟的舊街走到上水廣場和車站外，最後到北區大會堂旁的龍運街。
+- **沙田之戰**（2019.07.14／09.22／10.01，沙田） — 由沙燕橋過城門河，經源禾路、大會堂和沙田公園，到新城市廣場外。
 - **上環之戰**（2019.07.21／07.28，上環至西營盤） — 沿電車路走。一邊是德輔道西的海味舖和騎樓，一邊是干諾道西的天橋，兩條路都通往中聯辦。
 - **光復元朗**（2019.07.27，元朗） — 由水邊村遊樂場出發，沿輕鐵路軌走過大馬路，經過西邊圍的村口，到元朗站外。
-- **荃灣之戰**（2019.08.25／10.01，荃灣） — 先是雨後的楊屋道，水炮車沿着路中央前進。之後走進沙咀道、眾安街和海壩街，街越走越窄。
-- **觀塘之戰**（2019.08.24，觀塘至九龍灣） — 由駿業街遊樂場走到海濱，穿過工廠大廈和上落貨區，經牛頭角警署外，到零碳天地。
-- **旺角 → 黃大仙**（2019.08.03 晚至 08.04 凌晨，旺角至黃大仙） — 最長的一張圖。由彌敦道的霓虹招牌出發，經九龍城，走到黃大仙的屋邨燈火之下。
-- **圍魏救趙**（2019.11.18，旺角南至佐敦） — 理大被圍困時，校園外的人群沿彌敦道向南推進，直達加士居道天橋。橋上橋下各有一個據點。
-- **深水埗之戰**（2019.08.05／08.11，深水埗） — 由楓樹街走上長沙灣道，旁邊就是鴨寮街的排檔。入夜之後，人群聚在警署外面。
-- **屯門之戰**（2019.09.21／10.01，屯門） — 由屯門站經公園、河邊和市中心輕鐵站，到大會堂外，再經屯喜路走到屯門市廣場外。
-- **北角之戰**（2019.08.05／09.15，天后至北角） — 沿英皇道的電車路，由天后打到新光戲院。這一場是示威者對白衣人。白衣人拿着藤條、木棍、開山刀，還會擲出落地就爆開的西瓜。隨行的警察只有幾個。兩邊都可以選。
-- **將軍澳之戰**（2019.11.08 晚，將軍澳） — 由車站走到尚德邨。停車場外有一處悼念周梓樂的地方，白花、紙鶴和蠟燭由開局就在那裡。打到中段，附近一段街燈會熄滅，燭光不會。
-- **沙田之戰**（2019.07.14／09.22／10.01，沙田） — 由沙燕橋過城門河，經源禾路、大會堂和沙田公園，到新城市廣場外。
 - **葵芳之戰**（2019.07.30／08.11／11.11，葵芳） — 這裡有兩層街道——地面是警署和巴士站，頭頂是通往商場的天橋。
-- **光復上水**（2019.07.13／11.13，上水） — 由石湖墟的舊街走到上水廣場和車站外，最後到北區大會堂旁的龍運街。
 - **天水圍之戰**（2019.07.31 凌晨／08.05，天水圍） — 輕鐵站、警署、商場和屋邨的行人天橋，全部在幾分鐘的步程之內。
+- **旺角 → 黃大仙**（2019.08.03 晚至 08.04 凌晨，旺角至黃大仙） — 最長的一張圖。由彌敦道的霓虹招牌出發，經九龍城，走到黃大仙的屋邨燈火之下。
+- **深水埗之戰**（2019.08.05／08.11，深水埗） — 由楓樹街走上長沙灣道，旁邊就是鴨寮街的排檔。入夜之後，人群聚在警署外面。
+- **北角之戰**（2019.08.05／09.15，天后至北角） — 沿英皇道的電車路，由天后打到新光戲院。這一場是示威者對白衣人。白衣人拿着藤條、木棍、開山刀，還會擲出落地就爆開的西瓜。隨行的警察只有幾個。兩邊都可以選。
+- **觀塘之戰**（2019.08.24，觀塘至九龍灣） — 由駿業街遊樂場走到海濱，穿過工廠大廈和上落貨區，經牛頭角警署外，到零碳天地。
+- **荃灣之戰**（2019.08.25／10.01，荃灣） — 先是雨後的楊屋道，水炮車沿着路中央前進。之後走進沙咀道、眾安街和海壩街，街越走越窄。
+- **屯門之戰**（2019.09.21／10.01，屯門） — 由屯門站經公園、河邊和市中心輕鐵站，到大會堂外，再經屯喜路走到屯門市廣場外。
+- **十一國殤大遊行**（2019.10.01，銅鑼灣至灣仔） — 遊行不獲批准，人群照樣由銅鑼灣出發。由維多利亞公園一路向西，經中央圖書館、怡和街的圓形天橋、崇光門口、避風塘、灣仔運動場、灣仔碼頭、金紫荊廣場、灣仔政府大樓和修頓球場，最後到軍器廠街的警察總部。當日的遊行沿軒尼詩道走到中環，遊戲的路線則繞經海旁。
+- **九龍大遊行**（2019.10.20，尖沙咀） — 警方由尖沙咀警署沿彌敦道向南推進，經過清真寺、北京道、梳士巴利道，直到天星碼頭旁的鐘樓。
+- **將軍澳之戰**（2019.11.08 晚，將軍澳） — 由車站走到尚德邨。停車場外有一處悼念周梓樂的地方，白花、紙鶴和蠟燭由開局就在那裡。打到中段，附近一段街燈會熄滅，燭光不會。
+- **中大保衛戰**（2019.11.12，沙田馬料水） — 二號橋是唯一的通道，抗爭者守住橋頭和夏鼎基運動場。
+- **理大圍城**（2019.11.17，紅磡） — 警方分兩路合圍，在柯士甸道口會合，經暢運道天橋和正門攻入紅磚校園，一直打到 Z 座。最後一道防線在校園北面的漆咸道北天橋底。
+- **圍魏救趙**（2019.11.18，旺角南至佐敦） — 理大被圍困時，校園外的人群沿彌敦道向南推進，直達加士居道天橋。橋上橋下各有一個據點。
 
 有些地圖把兩三天的街景合在一起，選圖時可以看到取材的日期。路線和據點都為遊戲重新編排，與當日的實況有別。
 
@@ -134,24 +134,24 @@ The game includes Sir This Way (美軍來了我帶路), an alternate-history DLC
 ## Nineteen places
 
 - **The Storming of LegCo** (1 July 2019, Central to Admiralty) — Set out from Chater Garden and the HSBC entrance, pass the Bank of America Tower on the way to Tim Mei Avenue, and fight your way into the Legislative Council Chamber.
-- **The October 1 Mourning March** (1 October 2019, Causeway Bay to Wan Chai) — The crowd set out from Causeway Bay even though the authorities had refused permission for the march. From Victoria Park, the route takes you past the Central Library, the circular footbridge on Yee Wo Street, the SOGO entrance and the typhoon shelter. Continue past Wan Chai Sports Ground, the ferry pier, Golden Bauhinia Square, the Wan Chai Government Offices and Southorn Playground to Police Headquarters on Arsenal Street. The march that day followed Hennessy Road to Central. In the game, the route follows the waterfront for part of the way.
-- **The Kowloon March** (20 October 2019, Tsim Sha Tsui) — Police push south from Tsim Sha Tsui Police Station along Nathan Road, past the mosque, Peking Road and Salisbury Road, to the Clock Tower beside the Star Ferry pier.
-- **The Battle of CUHK** (12 November 2019, Ma Liu Shui, Sha Tin) — No. 2 Bridge is the only way across. Protesters hold the bridgehead and the sports field.
-- **The Siege of PolyU** (17 November 2019, Hung Hom) — Police close in from two sides and meet at the Austin Road junction. They fight their way across the Cheong Wan Road flyover and through the main entrance to the red-brick campus, then on to Block Z. The last line of defence lies under the Chatham Road North flyovers, just north of the campus.
+- **Reclaim Sheung Shui** (13 July and 13 November 2019, Sheung Shui) — Head from the old streets of Shek Wu Hui to Landmark North and the station, then on to Lung Wan Street beside North District Town Hall.
+- **The Battle of Sha Tin** (14 July, 22 September and 1 October 2019, Sha Tin) — Cross the Shing Mun River on Sand Martin Bridge. Continue along Yuen Wo Road, past the Town Hall and through Sha Tin Park to the street outside New Town Plaza.
 - **The Battle of Sheung Wan** (21 and 28 July 2019, Sheung Wan to Sai Ying Pun) — Follow the tram tracks between the dried seafood shops and arcades of Des Voeux Road West on one side and the Connaught Road West flyover on the other. Both roads lead to the Liaison Office.
 - **Reclaim Yuen Long** (27 July 2019, Yuen Long) — From Shui Pin Tsuen Playground, follow the Light Rail tracks along the main road, past the village gate of Sai Pin Wai, to the street outside Yuen Long Station.
-- **The Battle of Tsuen Wan** (25 August and 1 October 2019, Tsuen Wan) — The rain has stopped and a water cannon is moving down the middle of Yeung Uk Road. Continue along Sha Tsui Road, Chung On Street and Hoi Pa Street, each narrower than the last.
-- **The Battle of Kwun Tong** (24 August 2019, Kwun Tong to Kowloon Bay) — Head from Tsun Yip Street Playground to the waterfront, through factory blocks and loading bays, past Ngau Tau Kok Police Station to the Zero Carbon Building.
-- **Mong Kok to Wong Tai Sin** (night of 3–4 August 2019) — The longest route in the base game starts under the neon signs of Nathan Road, passes through Kowloon City and ends beneath the lit windows of the Wong Tai Sin estates.
-- **Operation Rescue PolyU** (18 November 2019, Mong Kok South to Jordan) — As the siege continues at PolyU, crowds gather outside the campus. Head south along Nathan Road to the Gascoigne Road Flyover, where one objective is on the bridge and another beneath it.
-- **The Battle of Sham Shui Po** (5 and 11 August 2019, Sham Shui Po) — Walk from Maple Street up to Cheung Sha Wan Road, with the stalls of Apliu Street alongside. After dark, the crowd gathers outside the police station.
-- **The Battle of Tuen Mun** (21 September and 1 October 2019, Tuen Mun) — From Tuen Mun Station, head through the park and along the river to the Town Centre Light Rail stop. Pass the Town Hall and follow Tuen Hi Road to the area outside Tuen Mun Town Plaza.
-- **The Battle of North Point** (5 August and 15 September 2019, Tin Hau to North Point) — Follow the tram tracks along King’s Road from Tin Hau to the Sunbeam Theatre. The protesters face men in white shirts armed with canes, sticks, machetes and watermelons that burst on impact. Only a handful of police accompany the men in white. You can play either side.
-- **The Battle of Tseung Kwan O** (evening of 8 November 2019, Tseung Kwan O) — Walk from the station to Sheung Tak Estate. White flowers, paper cranes and candles are already in place at the memorial to Chow Tsz-lok outside the car park when the match begins. Midway through, a stretch of streetlights goes dark. The candles stay lit.
-- **The Battle of Sha Tin** (14 July, 22 September and 1 October 2019, Sha Tin) — Cross the Shing Mun River on Sand Martin Bridge. Continue along Yuen Wo Road, past the Town Hall and through Sha Tin Park to the street outside New Town Plaza.
 - **The Battle of Kwai Fong** (30 July, 11 August and 11 November 2019, Kwai Fong) — At street level are the police station and the bus stops. Overhead, footbridges lead to the shopping centres.
-- **Reclaim Sheung Shui** (13 July and 13 November 2019, Sheung Shui) — Head from the old streets of Shek Wu Hui to Landmark North and the station, then on to Lung Wan Street beside North District Town Hall.
 - **The Battle of Tin Shui Wai** (31 July and 5 August 2019, Tin Shui Wai) — The Light Rail stop, police station, shopping centre and estate footbridges are all within a few minutes’ walk of one another. The map combines scenes from the early hours of 31 July with those of 5 August.
+- **Mong Kok to Wong Tai Sin** (night of 3–4 August 2019) — The longest route in the base game starts under the neon signs of Nathan Road, passes through Kowloon City and ends beneath the lit windows of the Wong Tai Sin estates.
+- **The Battle of Sham Shui Po** (5 and 11 August 2019, Sham Shui Po) — Walk from Maple Street up to Cheung Sha Wan Road, with the stalls of Apliu Street alongside. After dark, the crowd gathers outside the police station.
+- **The Battle of North Point** (5 August and 15 September 2019, Tin Hau to North Point) — Follow the tram tracks along King’s Road from Tin Hau to the Sunbeam Theatre. The protesters face men in white shirts armed with canes, sticks, machetes and watermelons that burst on impact. Only a handful of police accompany the men in white. You can play either side.
+- **The Battle of Kwun Tong** (24 August 2019, Kwun Tong to Kowloon Bay) — Head from Tsun Yip Street Playground to the waterfront, through factory blocks and loading bays, past Ngau Tau Kok Police Station to the Zero Carbon Building.
+- **The Battle of Tsuen Wan** (25 August and 1 October 2019, Tsuen Wan) — The rain has stopped and a water cannon is moving down the middle of Yeung Uk Road. Continue along Sha Tsui Road, Chung On Street and Hoi Pa Street, each narrower than the last.
+- **The Battle of Tuen Mun** (21 September and 1 October 2019, Tuen Mun) — From Tuen Mun Station, head through the park and along the river to the Town Centre Light Rail stop. Pass the Town Hall and follow Tuen Hi Road to the area outside Tuen Mun Town Plaza.
+- **The October 1 Mourning March** (1 October 2019, Causeway Bay to Wan Chai) — The crowd set out from Causeway Bay even though the authorities had refused permission for the march. From Victoria Park, the route takes you past the Central Library, the circular footbridge on Yee Wo Street, the SOGO entrance and the typhoon shelter. Continue past Wan Chai Sports Ground, the ferry pier, Golden Bauhinia Square, the Wan Chai Government Offices and Southorn Playground to Police Headquarters on Arsenal Street. The march that day followed Hennessy Road to Central. In the game, the route follows the waterfront for part of the way.
+- **The Kowloon March** (20 October 2019, Tsim Sha Tsui) — Police push south from Tsim Sha Tsui Police Station along Nathan Road, past the mosque, Peking Road and Salisbury Road, to the Clock Tower beside the Star Ferry pier.
+- **The Battle of Tseung Kwan O** (evening of 8 November 2019, Tseung Kwan O) — Walk from the station to Sheung Tak Estate. White flowers, paper cranes and candles are already in place at the memorial to Chow Tsz-lok outside the car park when the match begins. Midway through, a stretch of streetlights goes dark. The candles stay lit.
+- **The Battle of CUHK** (12 November 2019, Ma Liu Shui, Sha Tin) — No. 2 Bridge is the only way across. Protesters hold the bridgehead and the sports field.
+- **The Siege of PolyU** (17 November 2019, Hung Hom) — Police close in from two sides and meet at the Austin Road junction. They fight their way across the Cheong Wan Road flyover and through the main entrance to the red-brick campus, then on to Block Z. The last line of defence lies under the Chatham Road North flyovers, just north of the campus.
+- **Operation Rescue PolyU** (18 November 2019, Mong Kok South to Jordan) — As the siege continues at PolyU, crowds gather outside the campus. Head south along Nathan Road to the Gascoigne Road Flyover, where one objective is on the bridge and another beneath it.
 
 Some maps combine street scenes from two or three dates. You can see the dates when you select a map. The routes and objectives have been adapted for the game and may differ from what happened on the day.
 

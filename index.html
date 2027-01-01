@@ -48,7 +48,7 @@
  ],
  "genre": "Action",
  "applicationCategory": "GameApplication",
- "softwareVersion": "1.0.1",
+ "softwareVersion": "1.0.2",
  "gamePlatform": "Web browser",
  "playMode": "https://schema.org/SinglePlayer",
  "operatingSystem": "Windows, macOS, Linux",
@@ -129,7 +129,7 @@ html,body{height:100%;margin:0;background:#0b0e12}
    網站圖示（標頭的三個 link）和字體（css/style.css 的 @font-face）不經這裡載入，網址各自帶着檔案內容的雜湊；換了這些檔案，雜湊要跟着改。
    LIB 是 three.js 的版本：它佔下載量三分之一以上，而且很少更新，所以另用一個版本號——平時改遊戲不用動它，玩家也就不用重新下載。 */
 (function () {
-  var VER = 'b9494c54', LIB = 'r160';
+  var VER = 'f4e75dac', LIB = 'r160';
   var FILES = [
     'js/lib/three.min.js',
     'data/index.js', 'data/hkmap.js', 'data/codex.js',
@@ -138,7 +138,7 @@ html,body{height:100%;margin:0;background:#0b0e12}
   ];
   /* 主頁的背景：每次由這幾張地圖抽一張（連同它要用的大地圖） */
   var OPEN = [['tamar', 'harbour'], ['tst', 'harbour'], ['polyu', 'harbour'], ['cwb', 'harbour'], ['cuhk'], ['sheungwan'], ['yuenlong'], ['tuenmun'], ['northpoint']];
-  var ALL = ['tamar', 'cwb', 'tst', 'cuhk', 'polyu', 'sheungwan', 'yuenlong', 'tsuenwan', 'kwuntong', 'wongtaisin', 'yaumatei', 'shamshuipo', 'tuenmun', 'northpoint', 'tko', 'shatin', 'kwaifong', 'sheungshui', 'tinshuiwai', 'harbour'];
+  var ALL = ['tamar', 'sheungshui', 'shatin', 'sheungwan', 'yuenlong', 'kwaifong', 'tinshuiwai', 'wongtaisin', 'shamshuipo', 'northpoint', 'kwuntong', 'tsuenwan', 'tuenmun', 'cwb', 'tst', 'tko', 'cuhk', 'polyu', 'yaumatei', 'harbour'];
   var el = document.getElementById('ld'), bar = document.getElementById('ldBar'), txt = document.getElementById('ldTxt');
   var testing = location.hash === '#test';          // 測試模式（網址加 #test）：一次過下載全部地圖；不等畫面更新，載入完成即時啟動
   var pick = OPEN[(Math.random() * OPEN.length) | 0]; window.FIRST_MAP = pick[0];

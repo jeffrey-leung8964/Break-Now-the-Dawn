@@ -93,19 +93,21 @@ function skyTex(m) {
   const o = r.getRenderTarget(); r.setRenderTarget(t); r.render(G3.bake, G3.bake.cam); r.setRenderTarget(o);
   if (SKYS.size >= 10) { const k = SKYS.keys().next().value; SKYS.get(k).dispose(); SKYS.delete(k); } SKYS.set(m, t); return t.texture;
 }
-/* 畫質階梯：自動模式會在這幾級之間上下移動（sc＝解像度倍率，0 表示跟螢幕的像素密度、最多 1.5 倍；sh＝陰影貼圖；fx＝煙火數量；hi＝玻璃反光、斑駁、樹葉這些細緻的着色） */
+/* 畫質階梯：自動模式會在這幾級之間上下移動（sc＝解像度倍率，0 表示跟螢幕的像素密度、最多 1.5 倍；sh＝陰影貼圖；fx＝煙火數量；hi＝玻璃反光、斑駁、樹葉這些細緻的着色）。
+   設定頁另有「極致」（max），只有玩家自己選才用：第一級之上，解像度最多跟到兩倍、陰影貼圖 4096 並用柔邊、貼圖的各向異性過濾用到顯示卡的上限、90 米內的人物都用圓角模型、天空全景圖加倍、畫完加一層光暈（glowPass）。
+   抗鋸齒、陰影的柔邊、天空的大小在開頁時定（GQ.aa、GQ.top），所以選「高」或「極致」之後要重新載入頁面才完全生效 */
 const QLV = [ { sc: 0, sh: 2048, fx: 1, hi: 1 }, { sc: 1, sh: 1024, fx: 0.85, hi: 1 }, { sc: 1, sh: 0, fx: 0.7, hi: 1 }, { sc: 0.85, sh: 0, fx: 0.6, hi: 1 }, { sc: 0.72, sh: 0, fx: 0.5, hi: 0 }, { sc: 0.6, sh: 0, fx: 0.4, hi: 0 } ];
-const GQ = { lv: 1, ft: 16, best: 16.7, t: -3, good: 0, bad: {}, badN: {}, fps: 60, frames: 0, acc: 0, aa: false, worst: 0, worstW: 0 };
+const GQ = { lv: 1, ft: 16, best: 16.7, t: -3, good: 0, bad: {}, badN: {}, fps: 60, frames: 0, acc: 0, aa: false, top: false, worst: 0, worstW: 0 };
 function initGfx(canvas) {
-  GQ.aa = SAVE.opt.gfx === 'high';
+  GQ.top = SAVE.opt.gfx === 'max'; GQ.aa = GQ.top || SAVE.opt.gfx === 'high';
   /* 牆身和陽光幾乎平行的時候，陰影貼圖分不清哪一點在影裡，牆上會出現一道道幼線：這樣的牆當作照不到太陽 */
   { const C = THREE.ShaderChunk, k = 'lights_lambert_pars_fragment'; C[k] = C[k].replace('vec3 irradiance = dotNL *', 'dotNL *= smoothstep( 0.02, 0.15, dotNL );\n\tvec3 irradiance = dotNL *'); }
   gfxChunks();
   const r = G3.renderer = new THREE.WebGLRenderer({ canvas, antialias: GQ.aa, powerPreference: 'high-performance', stencil: false });
-  r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false; r.toneMapping = THREE.CustomToneMapping;
+  r.shadowMap.enabled = true; r.shadowMap.type = GQ.top ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap; r.shadowMap.autoUpdate = false; r.toneMapping = THREE.CustomToneMapping;
   /* 自動畫質的起點：上次記下的級數；第一次玩就看顯示卡——內置顯示卡、軟件渲染由「無陰影」開始往上試，獨立顯示卡由「有陰影」開始。
      由低往上試，比由高往下掉順得多：開局頭幾秒不會先卡一輪。 */
-  try { const gl = r.getContext(), dbg = gl.getExtension('WEBGL_debug_renderer_info'), name = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : ''; if (/SwiftShader|llvmpipe|Basic Render/i.test(name)) { SKYQ.w = 768; SKYQ.n = 16; } else if (/Mali|Adreno|PowerVR|Intel(?!.*Arc)/i.test(name)) { SKYQ.w = 1280; SKYQ.n = 28; }          // 沒有顯示卡、內置顯示卡：天空畫得粗一點
+  try { const gl = r.getContext(), dbg = gl.getExtension('WEBGL_debug_renderer_info'), name = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : ''; if (/SwiftShader|llvmpipe|Basic Render/i.test(name)) { SKYQ.w = 768; SKYQ.n = 16; } else if (/Mali|Adreno|PowerVR|Intel(?!.*Arc)/i.test(name)) { SKYQ.w = 1280; SKYQ.n = 28; } else if (GQ.top) SKYQ.w = Math.min(4096, r.capabilities.maxTextureSize);          // 沒有顯示卡、內置顯示卡：天空畫得粗一點
     const g = SAVE.gq || {}; if (g.lv >= 0 && g.lv < QLV.length) { GQ.lv = g.lv; for (const k in (g.badN || {})) { GQ.badN[k] = g.badN[k]; GQ.bad[k] = performance.now(); } }
     else GQ.lv = /SwiftShader|llvmpipe|Basic Render|Mali|Adreno|PowerVR|Intel(?!.*Arc)/i.test(name) ? 2 : 1; } catch (e) {}
   const sc = G3.scene = new THREE.Scene(); sc.fog = new THREE.Fog(0xcdd5d8, 100, 760);
@@ -126,14 +128,16 @@ function initGfx(canvas) {
   /* 人物和車輛的影：陰影貼圖只畫靜止的東西，會動的另外在地上貼影。blob＝腳下、車底一團柔和的暗影；cast＝陽光照着的時候，順着陽光方向躺在地上的人影 */
   const sg = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), dec = o => Object.assign({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -9, polygonOffsetUnits: -9 }, o), soft = (w, h, draw) => { const t = canvasTex(w, h, draw); t.colorSpace = THREE.NoColorSpace; return t; };
   const ground = (tex, n, a) => { const m = new THREE.InstancedMesh(sg, new THREE.MeshBasicMaterial(dec({ color: 0x000000, map: tex, opacity: a })), n); m.frustumCulled = false; m.count = 0; m.renderOrder = 5; sc.add(m); return m; };
-  G3.blob = ground(soft(64, 64, g => { const q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, 'rgba(0,0,0,1)'); q.addColorStop(0.45, 'rgba(0,0,0,.72)'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); }), 160, 0.5);
-  G3.cast = ground(soft(128, 64, g => { const el = (x, y, a, b, k) => { for (let i = 6; i > 0; i--) { g.fillStyle = 'rgba(0,0,0,' + (0.3 * k).toFixed(3) + ')'; g.beginPath(); g.ellipse(x, y, a * (0.66 + i * 0.075), b * (0.6 + i * 0.09), 0, 0, 7); g.fill(); } }; el(24, 25, 20, 5, 1); el(24, 39, 20, 5, 1); el(60, 32, 24, 13, 0.95); el(97, 32, 12, 8, 0.72); }), 96, 0.55);          // 左邊是腳，右邊是頭：離腳越遠越淡
+  G3.blob = ground(soft(64, 64, g => { const q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, 'rgba(0,0,0,1)'); q.addColorStop(0.45, 'rgba(0,0,0,.72)'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); }), 420, 0.5);
+  G3.cast = ground(soft(128, 64, g => { const el = (x, y, a, b, k) => { for (let i = 6; i > 0; i--) { g.fillStyle = 'rgba(0,0,0,' + (0.3 * k).toFixed(3) + ')'; g.beginPath(); g.ellipse(x, y, a * (0.66 + i * 0.075), b * (0.6 + i * 0.09), 0, 0, 7); g.fill(); } }; el(24, 25, 20, 5, 1); el(24, 39, 20, 5, 1); el(60, 32, 24, 13, 0.95); el(97, 32, 12, 8, 0.72); }), 240, 0.55);          // 左邊是腳，右邊是頭：離腳越遠越淡
   initPools(); fxInit(); applyQuality(); window.addEventListener('resize', resizeGfx);
   canvas.addEventListener('webglcontextrestored', () => { SKYS.clear(); if (G3.mood) applyMood(G3.mood); });          // 顯示卡重置（睡眠、切換顯示卡）：天空是畫出來的，存在顯示卡裡，要重畫
 }
 function applyQuality() {
-  const o = SAVE.opt.gfx, dpr = Math.min(window.devicePixelRatio || 1, 1.5), q0 = o === 'low' ? QLV[4] : o === 'mid' ? QLV[1] : o === 'high' ? QLV[0] : QLV[GQ.lv], q = { sc: q0.sc || dpr, sh: q0.sh, fx: q0.fx };
-  G3.q = q; const sun = G3.sun, on = q.sh > 0;
+  const o = SAVE.opt.gfx, top = o === 'max', cap = G3.renderer.capabilities, dpr = Math.min(window.devicePixelRatio || 1, top ? 2 : 1.5), q0 = o === 'low' ? QLV[4] : o === 'mid' ? QLV[1] : o === 'high' || top ? QLV[0] : QLV[GQ.lv];
+  const q = { sc: q0.sc || dpr, sh: top ? Math.min(4096, cap.maxTextureSize) : q0.sh, fx: q0.fx, lod: top ? 90 : 55, aniso: top ? cap.getMaxAnisotropy() : 4, shw: top ? 340 : 250, glow: top };          // lod＝多少米內的人物用圓角模型；aniso＝之後造的貼圖用幾倍各向異性過濾；shw＝陰影貼圖覆蓋多闊（米）；glow＝畫完加一層光暈
+  G3.q = q; const sun = G3.sun, on = q.sh > 0, sc = sun.shadow.camera;
+  if (sc.right !== q.shw / 2) { sc.right = sc.top = q.shw / 2; sc.left = sc.bottom = -q.shw / 2; sc.updateProjectionMatrix(); }
   if (sun.castShadow !== on) { sun.castShadow = on; if (G3.warm) { try { G3.renderer.compile(G3.scene, G3.camera); } catch (e) {} } }      // 開關陰影會換一批著色器：一次過編好，不要邊轉身邊編
   if (on && sun.shadow.mapSize.x !== q.sh) { sun.shadow.mapSize.set(q.sh, q.sh); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
   G3.shadowAt = null; SH.uHi.value = q0.hi; FX.rate = q.fx; FX.cap = Math.round(FX.max * (0.35 + 0.65 * q.fx)); resizeGfx();
@@ -144,8 +148,31 @@ function applyQuality() {
 /* 畫一幀。景物先畫；第一人稱手上的東西在另一層（FPP，見 13_models.js），清掉深度之後再畫，蓋在所有景物上面。
    場景的背景是純色，three.js 每次 render 都會按 autoClear* 清一次畫面：第二次只清深度，顏色留着 */
 function renderWorld() {
-  const r = G3.renderer, c = G3.camera; r.render(G3.scene, c); if (!FPP.n) return;
-  const m = c.layers.mask, a = r.info.autoReset; c.layers.set(FP_LAYER); r.autoClearColor = false; r.info.autoReset = false; r.render(G3.scene, c); r.info.autoReset = a; r.autoClearColor = true; c.layers.mask = m;
+  const r = G3.renderer, c = G3.camera; r.render(G3.scene, c);
+  if (FPP.n) { const m = c.layers.mask, a = r.info.autoReset; c.layers.set(FP_LAYER); r.autoClearColor = false; r.info.autoReset = false; r.render(G3.scene, c); r.info.autoReset = a; r.autoClearColor = true; c.layers.mask = m; }
+  if (G3.q.glow) glowPass();
+}
+/* 極致畫質的光暈。整幀畫完之後：把畫面抄進一張貼圖（src），挑出亮而鮮艷的部分（火、爆炸、煙花、燈；白雲和天空只取三成），縮到四分一大小（a），
+   橫直來回模糊兩輪（a ⇄ b），再疊加回畫面；疊加的同一步把四角壓暗一點。全部在顯示用的顏色上做（畫面已經過色調映射），其他畫質級數不經過這裡。
+   畫面上分不出「自己發光」和「給太陽照得很亮」，所以強弱跟天色（MOOD 的 basic）：晚上門檻低、光暈強；白天只取最亮的一點點，免得馬路的黃線、白牆都發光 */
+const GLOW = { w: 0, h: 0, src: null, a: null, b: null, sc: null, cam: null, quad: null, pick: null, blur: null, add: null, at: null };
+function glowInit() {
+  const G = GLOW, vs = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4( position.xy, 0.0, 1.0 ); }', mat = (fs, u, o) => new THREE.ShaderMaterial(Object.assign({ vertexShader: vs, fragmentShader: fs, uniforms: u, depthTest: false, depthWrite: false, toneMapped: false }, o || {}));
+  G.sc = new THREE.Scene(); G.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); G.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), null); G.quad.frustumCulled = false; G.sc.add(G.quad); G.at = new THREE.Vector2();
+  G.pick = mat('uniform sampler2D tF; uniform vec2 px; uniform float th; varying vec2 vUv;\nvec3 pick( vec2 u ) { vec3 c = texture2D( tF, u ).rgb; float m = max( c.r, max( c.g, c.b ) ), s = ( m - min( c.r, min( c.g, c.b ) ) ) / max( m, 0.001 ); return c * smoothstep( th, 1.0, m ) * ( 0.3 + 0.7 * s ); }\nvoid main() { gl_FragColor = vec4( ( pick( vUv + px * vec2( -1.0, -1.0 ) ) + pick( vUv + px * vec2( 1.0, -1.0 ) ) + pick( vUv + px * vec2( -1.0, 1.0 ) ) + pick( vUv + px * vec2( 1.0, 1.0 ) ) ) * 0.25, 1.0 ); }', { tF: { value: null }, px: { value: new THREE.Vector2() }, th: { value: 0.8 } });
+  G.blur = mat('uniform sampler2D tF; uniform vec2 d; varying vec2 vUv;\nvoid main() { vec3 c = texture2D( tF, vUv ).rgb * 0.227027; c += ( texture2D( tF, vUv + d * 1.384615 ).rgb + texture2D( tF, vUv - d * 1.384615 ).rgb ) * 0.316216; c += ( texture2D( tF, vUv + d * 3.230769 ).rgb + texture2D( tF, vUv - d * 3.230769 ).rgb ) * 0.070270; gl_FragColor = vec4( c, 1.0 ); }', { tF: { value: null }, d: { value: new THREE.Vector2() } });
+  /* 疊加：畫面 × 暗角 ＋ 光暈（混合方式＝來源 × 1 ＋ 畫面 × 來源的透明度） */
+  G.add = mat('uniform sampler2D tF; uniform float k; varying vec2 vUv;\nvoid main() { vec2 q = vUv - 0.5; gl_FragColor = vec4( texture2D( tF, vUv ).rgb * k, 1.0 - dot( q, q ) * 0.24 ); }', { tF: { value: null }, k: { value: 0.5 } }, { transparent: true, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.SrcAlphaFactor });
+}
+function glowPass() {
+  const r = G3.renderer, G = GLOW; if (!G.sc) glowInit(); const sz = r.getDrawingBufferSize(G.at), w = sz.x, h = sz.y; if (w < 16 || h < 16) return;
+  if (G.w !== w || G.h !== h) { for (const t of [G.src, G.a, G.b]) if (t) t.dispose(); G.w = w; G.h = h; G.src = new THREE.FramebufferTexture(w, h); G.src.magFilter = G.src.minFilter = THREE.LinearFilter;          // 視窗大小、解像度倍率一變就重造
+    const rt = () => new THREE.WebGLRenderTarget(w >> 2, h >> 2, { depthBuffer: false, magFilter: THREE.LinearFilter, minFilter: THREE.LinearFilter, generateMipmaps: false }); G.a = rt(); G.b = rt(); }
+  const ar = r.info.autoReset, ac = r.autoClear, draw = (m, to) => { m.uniformsNeedUpdate = true; G.quad.material = m; r.setRenderTarget(to); r.render(G.sc, G.cam); };
+  const day = clamp(((G3.mood ? G3.mood.basic : 1) - 0.6) / 0.4, 0, 1); r.info.autoReset = false; r.copyFramebufferToTexture(G.at.set(0, 0), G.src);
+  G.pick.uniforms.tF.value = G.src; G.pick.uniforms.px.value.set(1 / w, 1 / h); G.pick.uniforms.th.value = lerp(0.68, 0.92, day); draw(G.pick, G.a);
+  for (let i = 1; i <= 2; i++) { G.blur.uniforms.tF.value = G.a.texture; G.blur.uniforms.d.value.set(i / G.a.width, 0); draw(G.blur, G.b); G.blur.uniforms.tF.value = G.b.texture; G.blur.uniforms.d.value.set(0, i / G.a.height); draw(G.blur, G.a); }
+  r.autoClear = false; G.add.uniforms.tF.value = G.a.texture; G.add.uniforms.k.value = lerp(0.7, 0.22, day); draw(G.add, null); r.autoClear = ac; r.info.autoReset = ar;
 }
 function prewarm() {
   if (!G3.warm) { const g = new THREE.BoxGeometry(0.02, 0.02, 0.02); g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3));
@@ -196,13 +223,13 @@ function applyMood(id) {
   for (const mt of [FX.matN, STAIN.mat]) mt.uniforms.fogColor.value.setHex(m.fog); STAIN.mat.uniforms.lum.value = m.basic || 1; for (const mt of [FX.matN, FX.matA, STAIN.mat]) { mt.uniforms.fogNear.value = m.fogN; mt.uniforms.fogFar.value = m.fogF; }
   G3.shadowAt = null;
 }
-/* 陰影貼圖覆蓋玩家四周 250 米；只有走出中心 45 米以上才重畫一次（靜態場景，不用每幀畫） */
+/* 陰影貼圖覆蓋玩家四周 250 米（極致：340 米，見 applyQuality）；只有走出中心 45 米以上才重畫一次（靜態場景，不用每幀畫） */
 function sunFollow(x, y, z) {
   const m = G3.mood, s = G3.sun, a = G3.shadowAt; if (!s.castShadow) return;
   if (a && Math.abs(a[0] - x) < 45 && Math.abs(a[1] - z) < 45 && Math.abs(a[2] - y) < 30) return;
   G3.shadowAt = [x, z, y];
   /* 把陰影貼圖的中心對齊到它自己的像素格：重畫之後，陰影的邊緣落在同一批像素上，不會整片「跳」一下 */
-  { const dl = hyp3(m.dir[0], m.dir[1], m.dir[2]) || 1, dx = m.dir[0] / dl, dy = m.dir[1] / dl, dz = m.dir[2] / dl, rl = hyp(dz, dx) || 1, rx = dz / rl, rz = -dx / rl, ux = dy * rz, uy = dz * rx - dx * rz, uz = -dy * rx, tex = 250 / (s.shadow.mapSize.x || 1024);
+  { const dl = hyp3(m.dir[0], m.dir[1], m.dir[2]) || 1, dx = m.dir[0] / dl, dy = m.dir[1] / dl, dz = m.dir[2] / dl, rl = hyp(dz, dx) || 1, rx = dz / rl, rz = -dx / rl, ux = dy * rz, uy = dz * rx - dx * rz, uz = -dy * rx, tex = G3.q.shw / (s.shadow.mapSize.x || 1024);
     const a0 = x * rx + z * rz, b0 = x * ux + y * uy + z * uz, da = Math.round(a0 / tex) * tex - a0, db = Math.round(b0 / tex) * tex - b0; x += rx * da + ux * db; y += uy * db; z += rz * da + uz * db; }
   s.target.position.set(x, y, z); s.position.set(x + m.dir[0] * 330, y + m.dir[1] * 330, z + m.dir[2] * 330); s.target.updateMatrixWorld(); G3.renderer.shadowMap.needsUpdate = true;
 }
@@ -211,10 +238,10 @@ function blobBegin() { G3.blob.count = G3.cast.count = 0; }
 /* 一個人的影：腳下一小團，加上順着陽光躺下的影子（太陽越低越長，最長三米）。站在樓影裡就沒有——向着太陽射一條線查得到，每半秒查一次 */
 function castAdd(u, x, y, z) {
   const m = G3.mood, S = SH.uSunD.value, on = m.sunI > 0.45 && (m.sunK === undefined || m.sunK > 0.35) && S.y > 0.12; blobAdd(x, y, z, 1.05, 1.05, 0); if (!on || !G3.sun.castShadow) return;
-  if (!(GS.t < u.sunT && u.sunT - GS.t < 1)) { u.sunT = GS.t + 0.35 + Math.random() * 0.3; u.sunOn = rayHit(u.x, u.y + 1.2, u.z, S.x, S.y, S.z, 70) >= 70; } u.sunV += ((u.sunOn ? 1 : 0) - u.sunV) * 0.12; if (u.sunV < 0.06 || G3.cast.count >= 96) return;
+  if (!(GS.t < u.sunT && u.sunT - GS.t < 1)) { u.sunT = GS.t + 0.35 + Math.random() * 0.3; u.sunOn = rayHit(u.x, u.y + 1.2, u.z, S.x, S.y, S.z, 70) >= 70; } u.sunV += ((u.sunOn ? 1 : 0) - u.sunV) * 0.12; if (u.sunV < 0.06 || G3.cast.count >= 240) return;
   const h = hyp(S.x, S.z) || 1, l = Math.min(3, 1.75 * h / S.y) * (u.alive && !(u.trip > 0) ? 1 - 0.3 * (u.stK || 0) : 0.4) + 0.4, i = G3.cast.count++, ax = -S.x / h, az = -S.z / h; _bq.setFromAxisAngle(_bup, -Math.atan2(az, ax)); _bm.compose(_bp.set(x + ax * (l / 2 - 0.25), y + 0.045, z + az * (l / 2 - 0.25)), _bq, _bs.set(l, 1, 0.95 * u.sunV)); G3.cast.setMatrixAt(i, _bm);
 }
-function blobAdd(x, y, z, sx, sz, ang) { const b = G3.blob, i = b.count; if (i >= 160) return; _bq.setFromAxisAngle(_bup, -(ang || 0)); _bm.compose(_bp.set(x, y + 0.04, z), _bq, _bs.set(sx, 1, sz)); b.setMatrixAt(i, _bm); b.count = i + 1; }
+function blobAdd(x, y, z, sx, sz, ang) { const b = G3.blob, i = b.count; if (i >= 420) return; _bq.setFromAxisAngle(_bup, -(ang || 0)); _bm.compose(_bp.set(x, y + 0.04, z), _bq, _bs.set(sx, 1, sz)); b.setMatrixAt(i, _bm); b.count = i + 1; }
 function blobEnd() { G3.blob.instanceMatrix.needsUpdate = G3.cast.instanceMatrix.needsUpdate = true; }
 
 /* ---------- 地上的血跡 ----------

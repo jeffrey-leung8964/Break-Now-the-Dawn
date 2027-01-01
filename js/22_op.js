@@ -3,7 +3,7 @@
    一個行動＝三個戰場、若干個防區（每張地圖各有一個行動，見 OPS）。守方逐區防守；攻方有三波進攻，每波有固定兵力（倒下一人扣一點）。
    兵力用完或防區限時到了，這一波就失敗，下一波在同一個防區再攻。防區全失＝攻方勝；三波都擋住＝守方勝。
    哪一方進攻寫在各行動的 att：這個檔案的五個行動，理大、中大、尖沙咀是警方，立法會、港島是抗爭者；其餘十四個在 23_ops.js。
-   每個防區可以用 veh 另列停車的位置；行動寫了 park: 1 的，沒有 veh 的防區在出生位置附近自動找。
+   每個防區可以用 veh 另列停車的位置；行動寫了 park: 1 的，沒有 veh 的防區在出生位置附近自動找。寫了 natday: 1 的，路線兩旁掛國慶的旗和橫額（見 24_scenes.js）。
    AI 沿用佔領模式的那一套：每個據點有自己的「目標情境」（流場、來路、中心點），
    輪到某個單位思考之前，先把他負責的那個據點綁到 GS.D.cp／GS.F.cp／GS.route 這些全域上（opBind）。
    ========================================================================== */
@@ -11,7 +11,7 @@ const OP_SCORE = { cap: 500, def: 300, sector: 1000, assist: 100, ko: 100, head:
 const OPS = {};
 OPS.polyu = {
   map: 'polyu', att: 'pol', waves: 3, mood0: 'op0', len: '25 至 40',
-  size: { 32: { per: 16, tickets: 199, bonus: 18, ot: 45, dur: 480, cap: 0.75 }, 64: { per: 32, tickets: 275, bonus: 38, ot: 60, dur: 600, cap: 0.45 } },
+  size: { 32: { per: 16, tickets: 199, bonus: 18, ot: 45, dur: 480, cap: 0.75 }, 64: { per: 32, tickets: 275, bonus: 38, ot: 60, dur: 600, cap: 0.45 }, 128: { per: 64, tickets: 304, bonus: 76, ot: 75, dur: 720, cap: 0.45 } },
   score: OP_SCORE,
   zh: '理大圍城', en: 'THE SIEGE OF POLYU', enS: 'the Siege of PolyU', subZh: '一橋之隔', subEn: 'Across the Span', whenZh: '香港 · 2019 年 11 月 17 至 29 日', whenEn: 'Hong Kong · November 17–29, 2019',
   bf: [
@@ -49,7 +49,7 @@ OPS.polyu = {
 /* ---------- 七一立法會：抗爭者進攻。由中環的遮打花園和滙豐門口開始，經美國銀行中心走到金鐘，再由添美道打進議事廳 ---------- */
 OPS.tamar = {
   map: 'tamar', att: 'prot', waves: 3, mood0: 'sum', len: '10 至 20',
-  size: { 32: { per: 16, tickets: 51, bonus: 15, ot: 45, dur: 480, cap: 0.75 }, 64: { per: 32, tickets: 137, bonus: 25, ot: 60, dur: 600, cap: 0.75 } },
+  size: { 32: { per: 16, tickets: 51, bonus: 15, ot: 45, dur: 480, cap: 0.75 }, 64: { per: 32, tickets: 137, bonus: 25, ot: 60, dur: 600, cap: 0.75 }, 128: { per: 64, tickets: 474, bonus: 50, ot: 75, dur: 720, cap: 0.75 } },
   score: OP_SCORE,
   zh: '七一立法會', en: 'THE STORMING OF LEGCO', enS: 'the Storming of LegCo', subZh: '玻璃之後', subEn: 'Behind the Glass', whenZh: '香港 · 2019 年 7 月 1 日', whenEn: 'Hong Kong · July 1, 2019',
   bf: [
@@ -85,7 +85,7 @@ OPS.tamar = {
 /* ---------- 尖沙咀：警方由警署出發，沿彌敦道向南推進 ---------- */
 OPS.tst = {
   map: 'tst', att: 'pol', waves: 3, mood0: 'tst', len: '20 至 35',
-  size: { 32: { per: 16, tickets: 137, bonus: 15, ot: 45, dur: 480, cap: 0.75 }, 64: { per: 32, tickets: 199, bonus: 33, ot: 60, dur: 600, cap: 0.45 } },
+  size: { 32: { per: 16, tickets: 137, bonus: 15, ot: 45, dur: 480, cap: 0.75 }, 64: { per: 32, tickets: 199, bonus: 33, ot: 60, dur: 600, cap: 0.45 }, 128: { per: 64, tickets: 335, bonus: 66, ot: 75, dur: 720, cap: 0.45 } },
   score: OP_SCORE,
   zh: '九龍大遊行', en: 'THE KOWLOON MARCH', enS: 'the Kowloon March', subZh: '藍色的水', subEn: 'Blue Water', whenZh: '香港 · 2019 年 10 月 20 日', whenEn: 'Hong Kong · October 20, 2019',
   bf: [
@@ -122,7 +122,7 @@ OPS.tst = {
 OPS.cuhk = {
   map: 'cuhk', att: 'pol', waves: 3, mood0: 'cuhk', len: '20 至 35',
   /* cap：64 人時每個據點的佔領時間乘這個數。佔領要圈內的攻方比守方多；人數加倍之後，圈內誰多誰少穩定得多，運動場那個大圈會僵持到攻方兵力耗盡 */
-  size: { 32: { per: 16, tickets: 160, bonus: 18, ot: 45, dur: 480, cap: 0.75 }, 64: { per: 32, tickets: 315, bonus: 48, ot: 60, dur: 600, cap: 0.45 } },
+  size: { 32: { per: 16, tickets: 160, bonus: 18, ot: 45, dur: 480, cap: 0.75 }, 64: { per: 32, tickets: 315, bonus: 48, ot: 60, dur: 600, cap: 0.45 }, 128: { per: 64, tickets: 481, bonus: 96, ot: 75, dur: 720, cap: 0.45 } },
   score: OP_SCORE,
   zh: '中大保衛戰', en: 'THE BATTLE OF CUHK', enS: 'the Battle of CUHK', subZh: '二號橋', subEn: 'No. 2 Bridge', whenZh: '香港 · 2019 年 11 月 11 至 15 日', whenEn: 'Hong Kong · November 11–15, 2019',
   bf: [
@@ -155,8 +155,8 @@ OPS.cuhk = {
 /* ---------- 港島：抗爭者由維多利亞公園出發，沿海旁經金紫荊廣場，打到軍器廠街的警察總部。
    路線是為了遊戲而編排的，和當日遊行實際走過的路不同。 ---------- */
 OPS.cwb = {
-  map: 'cwb', att: 'prot', waves: 3, park: 1, mood0: 'cwb', len: '40 至 70',
-  size: { 32: { per: 16, tickets: 146, bonus: 19, ot: 45, dur: 480, cap: 0.41 }, 64: { per: 32, tickets: 451, bonus: 34, ot: 60, dur: 600, cap: 0.41 } },
+  map: 'cwb', att: 'prot', waves: 3, park: 1, natday: 1, mood0: 'cwb', len: '40 至 70',
+  size: { 32: { per: 16, tickets: 146, bonus: 19, ot: 45, dur: 480, cap: 0.41 }, 64: { per: 32, tickets: 451, bonus: 34, ot: 60, dur: 600, cap: 0.41 }, 128: { per: 64, tickets: 1900, bonus: 68, ot: 75, dur: 720, cap: 0.41 } },
   score: OP_SCORE,
   zh: '十一國殤大遊行', en: 'THE OCTOBER 1 MOURNING MARCH', enS: 'the October 1 Mourning March', subZh: '維園出發', subEn: 'From Victoria Park', whenZh: '香港 · 2019 年 10 月 1 日', whenEn: 'Hong Kong · October 1, 2019',
   bf: [
@@ -208,9 +208,11 @@ OPS.cwb = {
 /* 行動的先後次序（同選單的地圖次序）；OPDEF 指向目前選中的那一個 */
 const OP_ORDER = MAP_LIST.map(q => q.id);
 let OPDEF = OPS[OP_ORDER[0]];
-/* 「行動三　二號橋」：編號就是地圖在選單裡的次序 */
+/* 「行動一　玻璃之後」：編號就是地圖在選單裡的次序（data/index.js：按各圖取材的第一個日期排） */
 const opSub = O => { const n = mapInfo(O.map).no; return L('行動' + cnNum(n) + '　' + O.subZh, 'Operation ' + pad2(n) + ' — ' + O.subEn); };
 function opUse(id) { OPDEF = OPS[id] || OPS[OP_ORDER[0]]; return OPDEF; }
+/* 這個行動實際開幾人局：個別行動有人數上限（max），選得再大也只開到上限 */
+const opFit = n => Math.min(n, OPDEF.max || n);
 /* 攻方、守方的稱呼（文字提示用）：zh／en 是整隊，mz／me 是隊裡的人，one 是一個人，cap／has 是簡報畫面的大字和跟着的動詞。北角的「警方」一邊是白衣人 */
 const OP_NM = { pol: { zh: '警方', en: 'the police', En: 'The police', mz: '警員', me: 'Police', one: 'police officer', cap: 'HONG KONG POLICE FORCE', has: 'HAS', holds: 'HOLDS' },
   prot: { zh: '抗爭者', en: 'the protesters', En: 'The protesters', mz: '抗爭者', me: 'Protesters', one: 'protester', cap: 'HONG KONG PROTESTERS', has: 'HAVE', holds: 'HOLD' },
@@ -221,7 +223,7 @@ const ROMAN = Array.from({ length: 30 }, (_, i) => { let n = i + 1, s = ''; for 
 
 /* 開局：按地圖選出行動，建立行動的狀態，回傳這一局用的「地圖設計」（由該地圖的設計複製，出生點與佔領點之後逐區更換） */
 function opDesign(M, opt) {
-  opUse(M.id); const K = OPDEF.size[opt.big ? 64 : 32], S0 = OPDEF.S[0];
+  opUse(M.id); const K = OPDEF.size[opFit(opt.size)], S0 = OPDEF.S[0];
   GS.op = { K, si: 0, bf: 0, wave: 0, tickets: K.tickets, tLeft: K.dur, ot: -1, otWhy: '', objs: [], focus: 0, card: null, cards: [], bfT: 0, t: 0, asgT: 0, moodT: 0, moodKey: '', pre: null, late: null, fireT: 0, fireSt: 0, fireZ: [], fireEm: 0, fireEm2: 0, end: '', score: 0, lostAt: [], spawnHold: false, gate: null, hop: 0, veh: null, tip: false, firePts: null, scorch: null };
   const q = S0.o[0];
   return Object.assign({}, M.design, { mode: 'op', attacker: OPDEF.att, spawn: opSpawn(S0), cp: { x: q[0], z: q[1], r: q[2], zh: q[3], en: q[4], up: q[6] } });

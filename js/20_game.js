@@ -68,7 +68,7 @@ function spawnUnit(u) {
   if (u.isP) onPlayerSpawn();
 }
 
-/* side 那一方每個兵種各幾個人（編成見 squadOf）。人數調成 k 倍（64 人局、沙盒）：按比例分，每種起碼一個，總數不會因為逐種四捨五入而多了或少了 */
+/* side 那一方每個兵種各幾個人（編成見 squadOf）。人數調成 k 倍（64 或 128 人局、沙盒）：按比例分，每種起碼一個，總數不會因為逐種四捨五入而多了或少了 */
 function squadN(id, k, side) {
   const S = squadOf(id, side), N = Object.assign({}, S); if (k === 1) return N; const R = Object.keys(N), sum = R.reduce((a, r) => a + S[r], 0); let left = Math.round(sum * k);
   for (const r of R) { N[r] = Math.max(1, Math.floor(S[r] * k)); left -= N[r]; }
@@ -126,7 +126,7 @@ function newMatch(mapId, side, role, opt) {
   const sz = sb ? sb.size : { pol: 1, prot: 1 }, cnt = {};
   if (D.mode === 'train') { for (const q of D.dummies) { const u = mkUnit(ROLE[q.role].side, q.role); u.dummy = q; } mkUnit(side, role); }
   else if (DLC.on) xSquads(opt.op ? GS.op.K.per / XR.per : sz.prot, opt.op ? GS.op.K.per / XR.per : sz.pol);
-  else for (const sd of ['pol', 'prot']) { const N = squadN(mapId, D.mode === 'op' ? GS.op.K.per / 16 : sz[sd], sd);            // 行動模式：每隊 16 人（64 人局 32 人）；沙盒：人數由玩家定
+  else for (const sd of ['pol', 'prot']) { const N = squadN(mapId, D.mode === 'op' ? GS.op.K.per / 16 : sz[sd], sd);            // 行動模式：每隊 K.per 人（總人數的一半）；沙盒：人數由玩家定
     for (const r of ROLES_OF(sd, mapId)) for (let k = 0; k < N[r]; k++) mkUnit(sd, r); }
   for (let u$i = 0, u$a = GS.units, u; (u = u$a[u$i]); u$i++) { u.n = cnt[u.role] = (cnt[u.role] || 0) + 1; u.ai = u.dummy ? null : mkAi(); }
   PL = GS.units.find(u => !u.dummy && u.side === side && u.role === role) || GS.units.find(u => !u.dummy && u.side === side); PL.isP = true; PL.ai = null;
@@ -340,6 +340,7 @@ function meleeHit(u, wn) {
   if (DLC.on && xChop(u, W, ca, sa)) return;
   for (let v$i = 0, v$a = GS.vehs, v; (v = v$a[v$i]); v$i++) { if (v.dead || (v.side === u.side && !isTrain())) continue; const l = vehLocal(v, u.x + ca * W.range * 0.6, u.z + sa * W.range * 0.6), C = CFG.VEH[v.kind]; if (Math.abs(l[0]) < C.len / 2 + 0.5 && Math.abs(l[1]) < C.wid / 2 + 0.5) { if (DLC.on) xHitVeh(v, W, u); else hurtVeh(v, W.vdmg, u); fxSpark(u.x + ca * 1.2, u.y + 1.1, u.z + sa * 1.2); sfx('clank', u.x, u.z); return; } }
   for (let i = GS.barrs.length - 1; i >= 0; i--) { const b = GS.barrs[i]; if (b.type === 'rally' && b.side !== u.side && Math.abs(b.y - u.y) < 2 && barrDist(b, u.x + ca * W.range * 0.6, u.z + sa * W.range * 0.6) < b.r + 0.5) { wreckRally(b, u.side, u.isP); return; } }
+  if (WD.deco && u.side === 'prot') { const d = decoSwing(u, W); if (d) decoDown(d, u); }
 }
 
 /* ---------- 投射物 ---------- */
@@ -358,6 +359,7 @@ function updProjs(dt) {
       const hitV = projVeh(nx, ny, nz); if (hitV && hitV.drv !== p.own) { impact(p, p.x, p.y, p.z, null, hitV.side !== p.side || isTrain() ? hitV : null); dead = true; break; }          // 自己一方的車一樣會擋住，只是不受傷
       let hitU = null, zone = 0; for (let e$i = 0, e$a = GS.units, e; (e = e$a[e$i]); e$i++) { if (mate(e, p.side) || e === p.own || !e.alive || e.veh) continue; zone = hitUnit(e, nx, ny, nz, p.vx, p.vz); if (!zone) continue; hitU = e; break; }
       if (hitU) { impact(p, nx, ny, nz, hitU, null, null, zone); dead = true; break; }
+      if (WD.deco && p.side === 'prot') { const d = decoAt(nx, ny, nz); if (d) decoDown(d, p.own); }          // 旗和橫額是布：打得下來，擋不住飛行物
       p.x = nx; p.y = ny; p.z = nz;
     }
     if (dead) { P[i] = P[P.length - 1]; P.pop(); continue; }
@@ -392,6 +394,7 @@ function blast(x, y, z, W, own, wpn) {
   for (let e$i = 0, e$a = GS.units, e; (e = e$a[e$i]); e$i++) { if (!e.alive || mate(e, own.side)) continue; const d = hyp(e.x - x, e.z - z), h0 = e.hp; if (d > r || Math.abs(e.y - y) > 3) continue; hurt(e, dmg * (1 - 0.6 * d / r), own, { type: 'hit', fx: (e.x - x) / (d || 1), fz: (e.z - z) / (d || 1), wpn }); if (e.hp < h0) fxBlood(e.x, e.y + 1.2, e.z, 3, (e.x - x) / (d || 1), (e.z - z) / (d || 1)); }
   for (let v$i = 0, v$a = GS.vehs, v; (v = v$a[v$i]); v$i++) if (!v.dead && v.side !== own.side && hyp(v.x - x, v.z - z) < r + 2) hurtVeh(v, W.vdmg, own);
   for (let i = GS.barrs.length - 1; i >= 0; i--) { const b = GS.barrs[i]; if (b.type === 'rally' && hyp(b.x - x, b.z - z) < r + 1 && Math.abs(b.y - y) < 3) wreckRally(b, own.side, own.isP); }
+  if (WD.deco) decoBlast(x, y, z, r, own);
 }
 /* 爆竹落地後的畫面：一整串連環爆開，一秒多一點，越到後面越密，最後一下最響（聲音是 crackers 那個配方，節奏相同）。
    傷害在落地一刻已經算好（見 blast），這裡只管每一下在哪裡爆。 */

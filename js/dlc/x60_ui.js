@@ -5,7 +5,7 @@ const XKEY = 'hk20xx';
 /* ---------- 存檔：上次選的地圖、兵種，和難度、人數、沙盒規則（鍵名和原版的 SAVE.opt 一樣），另有各關的最佳評分。讀進來的時候剔走認不得的東西 ---------- */
 function xLoad() {
   let s = null; try { s = JSON.parse(localStorage.getItem(XKEY)); } catch (e) {} const o = s && typeof s === 'object' && s.opt && typeof s.opt === 'object' ? s.opt : {}, pick = (k, L0, d) => L0.includes(o[k]) ? o[k] : d, maps = DLC.maps.map(m => m.id);
-  DLC.store = { opt: { map: pick('map', maps, maps[0]), role: pick('role', Object.keys(XD.classes), XD.fallback.usmc), diff: pick('diff', Object.keys(CFG.DIFF), 'normal'), op64: o.op64 === true,
+  DLC.store = { opt: { map: pick('map', maps, maps[0]), role: pick('role', Object.keys(XD.classes), XD.fallback.usmc), diff: pick('diff', Object.keys(CFG.DIFF), 'normal'), opSize: pick('opSize', OP_SIZE, o.op64 === true ? 64 : 32),
     sbGoal: pick('sbGoal', ['map', 'free'], 'map'), sbSky: pick('sbSky', SB_SKY, 'map'), sbPace: pick('sbPace', SB_PACE, 1), sbProt: pick('sbProt', SB_SIZE, 1), sbPol: pick('sbPol', SB_SIZE, 1), sbAmmo: o.sbAmmo === true, sbGod: o.sbGod === true, sbCalm: o.sbCalm === true, sbVeh: o.sbVeh === true }, rate: rateIn(s && s.rate) };
   const r = DLC.store.opt.role; DLC.sel = { map: DLC.store.opt.map, side: ROLE[r].side, role: r };
 }
@@ -26,7 +26,7 @@ function xGo(op, br) { if (!xFix()) { uiShow('op'); return; } mapNeed(UI.sel.map
 function xStart(op, br) {
   const S = UI.sel, o = DLC.store.opt, id = S.map, D = xInfo(id); opUse(id); xStore(); storeSave(); audioInit(); lockPointer(); $('fade').classList.add('on'); $('fade').textContent = L('部署中…', 'DEPLOYING…'); uiNewMatch();
   setTimeout(() => {
-    try { newMatch(id, S.side, S.role, op ? { diff: o.diff, big: !!o.op64, op: true } : { diff: o.diff, sb: { goal: o.sbGoal, sky: o.sbSky, pace: o.sbPace, size: { prot: o.sbProt, pol: o.sbPol }, ammo: o.sbAmmo, god: o.sbGod, calm: o.sbCalm, veh: o.sbVeh } }); } catch (e) { console.error(e); leaveMatch(); $('fade').classList.remove('on'); UI.mapErr = id; HK.sel = ''; uiShow('op'); hkSel(id, true); return; }
+    try { newMatch(id, S.side, S.role, op ? { diff: o.diff, size: o.opSize, op: true } : { diff: o.diff, sb: { goal: o.sbGoal, sky: o.sbSky, pace: o.sbPace, size: { prot: o.sbProt, pol: o.sbPol }, ammo: o.sbAmmo, god: o.sbGod, calm: o.sbCalm, veh: o.sbVeh } }); } catch (e) { console.error(e); leaveMatch(); $('fade').classList.remove('on'); UI.mapErr = id; HK.sel = ''; uiShow('op'); hkSel(id, true); return; }
     $('feed').innerHTML = ''; $('log').innerHTML = ''; BLD.sel = null; BLD.spot = null; BLD.open = false; UI.wheelDirty = true; UI.deadDirty = true; uiShow(null); prewarm(); $('fade').classList.remove('on');
     const tip = XINFO[PL.role].tip[LANG === 'en' ? 1 : 0], intro = br && D.after ? D.after.by[br] : D.intro, last = () => { logMsg(tip[0], '', 9000); if (D.siege) logMsg(xl(D.siege[xFacId(PL)]), 'good', 9000); };
     if (op) { if (D === XD.maps[0]) for (const p of XD.opening) opCard({ k: 'open', top: xl(XD.title), h: '', sub: '', body: [xl(p)], t: 14 });          // 第一關：先交代背景
