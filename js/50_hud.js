@@ -418,7 +418,7 @@ function mainHTML() {
   const x = DLC.on; return '<h1><small>' + (x ? '黎明來到　20XX' : '光復香港　時代革命') + '</small>' + (x ? '美軍來了我帶路<em>Sir This Way</em>' : '黎明來到<em>Break Now the Dawn</em>') + '</h1><p class="sub">' + (x ? xl(XD.notice) : 'in memory of Hong Kong, 2019') + '</p>' +
     '<div class="row mn"><button class="btn go" data-a="go" data-v="op">' + L('開始對戰', 'PLAY') + '</button>' + edBtn() + '<button class="btn" data-a="train">' + L('訓練場', 'Training ground') + '</button><button class="btn" data-a="go" data-v="how">' + L('玩法與按鍵', 'How to play') + '</button><button class="btn" data-a="go" data-v="codex">' + L('圖鑑', 'Codex') + '</button><button class="btn" data-a="go" data-v="settings">' + L('設定', 'Settings') + '</button>' + fsBtn() + '<button class="btn" data-a="lang">' + (LANG === 'en' ? '中文' : 'English') + '</button></div>' +
     (DLC.err ? '<p class="merr">' + L('DLC 下載失敗。請檢查網絡，再按一次。', 'Could not download the DLC. Check your connection and press the button again.') + '</p>' : '') + (noKeys() ? '<p class="merr">' + L('這個遊戲要用鍵盤和滑鼠操作，請用電腦開啟。', 'This game needs a keyboard and a mouse. Please open it on a computer.') : '<p class="sub" style="margin-top:14px">' + L('第一次玩？先到訓練場，試試各個兵種、武器和車輛。', 'First time here? Try every class, weapon and vehicle on the training ground.')) + '</p>' +
-    '<p class="foot">v1.0.2　|　' + L('街道與建築輪廓：', 'Streets and building outlines: ') + '© OpenStreetMap contributors (ODbL) · OpenFreeMap · © OpenMapTiles　|　three.js r160 (MIT)' + (x ? '' : '　|　' + L('旗上的毛筆字：', 'Brush lettering on the flag: ') + 'Yuji Syuku (SIL OFL 1.1)') + '<br>' + L('黑洋紫荊旗：', 'Black bauhinia flag: ') + 'Jacky CTensd, Mrmw (CC BY-SA 4.0)　|　' + L('人物全屬虛構。', 'All characters are fictional.') + '</p>';
+    '<p class="foot">v1.0.3　|　' + L('街道與建築輪廓：', 'Streets and building outlines: ') + '© OpenStreetMap contributors (ODbL) · OpenFreeMap · © OpenMapTiles　|　three.js r160 (MIT)' + (x ? '' : '　|　' + L('旗上的毛筆字：', 'Brush lettering on the flag: ') + 'Yuji Syuku (SIL OFL 1.1)') + '<br>' + L('黑洋紫荊旗：', 'Black bauhinia flag: ') + 'Jacky CTensd, Mrmw (CC BY-SA 4.0)　|　' + L('人物全屬虛構。', 'All characters are fictional.') + '</p>';
 }
 function roleCard(r, on) { const R = ROLE[r], I = INFO[r]; return '<button class="card rc' + (on ? ' on' : '') + '" data-a="role" data-v="' + r + '"><h3><i style="background:#' + R.col.toString(16).padStart(6, '0') + '"></i>' + L(R.zh, R.en) + jobTag(R) + '</h3><p>' + esc(I.fl[LANG === 'en' ? 1 : 0]) + '</p><div class="kit">' + [R.prim, R.sec, R.tool].filter(Boolean).map(w => nm(WNAME, w)).join(L(' ＋ ', ' + ')) + '<br>' + (R.gear.length ? R.gear.map(k => nm(GNAME, k)).join(' · ') : R.x ? nm(GNAME, 'medkit') : L('沒有裝備，生命 ', 'No gear, health ') + R.hp) + '</div></button>'; }
 function uiShow(scr) {
@@ -504,7 +504,7 @@ function howHTML() {
       '火與催淚煙相遇會一同消散：看到煙就擲火，看到火就放煙。',
       '水也可以滅火：水炮車的水柱沖到的火（汽油彈、燃燒的雜物）很快就熄。',
       '站在天橋或平台上，地面的火和煙傷不到你。',
-      '拋物線武器會顯示飛行的軌跡（一串小點）和地上的落點圈；軌跡線可以在設定頁關掉。',
+      '拋物線武器會顯示飛行的軌跡（一串小點）和地上的落點圈，中途有牆、車或者對方的人擋住就停在那裡。軌跡線可以在設定頁關掉；催淚彈發射器按住右鍵瞄準時，也只留落點圈。',
       '左下角的小地圖跟着你轉：你面向的一方永遠在上面，圓圈裡的 N 是北面。按 M 開大地圖。',
       '地圖上，沒有人開的車有車的圖示（對方基地那些要走近才看得見），己方的投石機有錘和扳手的圖示。'], [
       'Damage that the shield does not stop depends on where the hit lands. A hit to the torso wears down the vest first, then your health.',
@@ -516,7 +516,7 @@ function howHTML() {
       'Fire and tear gas cancel each other: see gas, throw fire; see fire, use gas.',
       'Water also puts out fire: Molotov flames and burning debris go out quickly when the water cannon\'s jet hits them.',
       'On a footbridge or a podium, fire and tear gas on the ground cannot reach you.',
-      'Any weapon that is fired or thrown in an arc shows its flight path as a line of dots, and a landing ring on the ground. The dotted line can be turned off in Settings.',
+      'Any weapon that is fired or thrown in an arc shows its flight path as a line of dots, and a landing ring on the ground. Both stop at the first wall, vehicle or opponent in the way. The dotted line can be turned off in Settings, and it is hidden while you aim the tear gas launcher with the right mouse button.',
       'The minimap at the bottom left turns with you: whatever you are facing is always at the top, and the circled N is north. M opens the full map.',
       'On both maps, empty vehicles are marked with a car icon (the other side\'s appear only when you are close), and your side\'s catapult is marked with a hammer and wrench.'])) +
     '<h3>' + L('車輛', 'Vehicles') + '</h3>' + ul(L([
@@ -579,8 +579,8 @@ const GEARS = [
   { id: 'roadSign', key: 'roadSign', side: 'prot', tx: [['從路邊拆下來的「直行」路牌：藍底、白邊、白色箭嘴。', '土木工程師（工兵）拿來當盾，比木盾耐用。'], ['An "ahead only" sign taken from the roadside: a blue disc with a white rim and a white arrow.', 'The Engineer carries it as a shield. It is more durable than the wooden shield.']] },
   { id: 'vest', key: 'vest', side: 'prot', tx: [['如果盾牌擋不住攻擊，軀幹受到的傷害會先扣防彈衣的耐久。', '耐久用完，傷害就直接扣生命。'], ['If a hit gets past your shield and strikes your torso, your vest absorbs the damage first.', 'When its durability runs out, the damage goes directly to your health.']] },
   { id: 'polHelmet', key: 'helmet', side: 'pol', tx: [['防暴頭盔，連一大片透明面罩。', '面罩固定在頭盔上。頭盔被打掉時，面罩也會一起掉下來。'], ['A riot helmet with a large clear visor.', 'The visor comes off with the helmet.']] },
-  { id: 'policeMask', key: 'policeMask', side: 'pol', tx: [['警用的全面罩，比抗爭者的耐用。', '左右各有一塊圓形觀察鏡，濾罐在左邊臉頰。軍裝警員和督察沒有戴。', '同樣只擋催淚煙，耐久用完就等於沒有戴。'], ['The police full-face mask, which lasts longer than the protesters\' mask.', 'It has two round eyepieces and a filter on the left cheek. Uniformed Officers and Inspectors do not wear one.', 'Like the protesters\' mask, it only stops tear gas, and it no longer works once it is worn out.']] },
-  { id: 'polVest', key: 'vest', side: 'pol', tx: [['人肉鐵馬（持盾防暴警察）、煙魔法師（催淚彈發射員）、職安真漢子（警察工兵）和速龍穿的黑色防彈衣。', '軍裝警員和督察只穿制服，沒有防彈衣。', '和抗爭者的一樣耐用。'], ['The black vest worn by Shield Officers, Tear Gas Gunners, Police Engineers and Raptors.', 'Uniformed Officers and Inspectors wear only their uniform, with no vest.', 'It is as durable as the protesters\' vest.']] },
+  { id: 'policeMask', key: 'policeMask', side: 'pol', tx: [['警用的全面罩，比抗爭者的耐用。', '左右各有一塊圓形觀察鏡，濾罐在左邊臉頰。', '同樣只擋催淚煙，耐久用完就等於沒有戴。'], ['The police full-face mask, which lasts longer than the protesters\' mask.', 'It has two round eyepieces and a filter on the left cheek.', 'Like the protesters\' mask, it only stops tear gas, and it no longer works once it is worn out.']] },
+  { id: 'polVest', key: 'vest', side: 'pol', tx: [['黑色的防彈衣，胸前有一塊白色標牌。', '和抗爭者的一樣耐用。'], ['A black vest with a white panel on the chest.', 'It is as durable as the protesters\' vest.']] },
   { id: 'bigShield', key: 'bigShield', side: 'pol', tx: [['透明的長方形防暴盾，全場最耐用。', '舉盾時正面連頭也擋得住：要繞到側面，或者用火，因為沒有盾牌擋得住火。'], ['The clear rectangular riot shield, the most durable shield in the game.', 'When raised, it also covers the head from the front. Go round the side, or use fire, which no shield can stop.']] },
   { id: 'roundShield', key: 'roundShield', side: 'pol', tx: [['職安真漢子（警察工兵）用的透明圓盾，比方盾小一點，耐用程度差不多。', '用法也一樣：拿着擋身體，舉起來連頭也擋得住。'], ['The clear round shield carried by Police Engineers. It is slightly smaller than the rectangular shield and almost as durable.', 'It works the same way: carried, it covers the body; raised, it covers the head as well.']] } ];
 const gearName = G => G.key ? nm(GNAME, G.key) : L(G.zh, G.en);

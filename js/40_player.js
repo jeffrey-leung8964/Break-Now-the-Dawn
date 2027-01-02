@@ -231,16 +231,18 @@ function cataAim(b) {             // 俯仰決定射程
   return [x, floorAt(x, z, b.y + 3), z];
 }
 /* 拋物線的飛行物現在放出去會怎樣飛：由 (x, y, z) 以速度 (vx, vy, vz) 出發，和 updProjs 同一條算式——每幀 1/60 秒，一幀飛過半米以上就分成幾小步——
-   碰到牆、地面、擋飛行物的建造物、車為止（人不算：他們會走開）。
-   LOB.p＝每一幀開始時的位置（x、y、z 連續排），最後一點是碰到東西之前的位置；LOB.n＝點數；LOB.at＝落點（落在哪一點的地面）。
+   碰到牆、地面、擋飛行物的建造物、車、擋在中間的人為止。人只算現在站在彈道上的對方（自己人穿得過去，坐在車裡的由車擋），他們走開了落點就變。
+   LOB.p＝每一幀開始時的位置（x、y、z 連續排），最後一點是碰到東西之前的位置（打在人身上的話，是打中的那一點）；LOB.n＝點數；LOB.at＝落點（落在哪一點的地面，和 addZone 用同一條算式）。
    回傳 LOB.at；7 秒內甚麼都沒有碰到（飛行物到時自己消失）就回傳 null */
-const LOB = { p: new Float32Array(3 * 421), n: 0, at: [0, 0, 0] };
+const LOB = { p: new Float32Array(3 * 421), n: 0, at: [0, 0, 0] }, _lm = [];
 function lobFly(x, y, z, vx, vy, vz, g) {
-  const P = LOB.p, dt = 1 / 60; LOB.n = 0;
+  const P = LOB.p, dt = 1 / 60, M = _lm; LOB.n = 0; M.length = 0; for (let e$i = 0, e$a = GS.units, e; (e = e$a[e$i]); e$i++) if (e.alive && !e.veh && e !== PL && !mate(e, PL.side)) M.push(e);
   for (let k = 0; k < 420; k++) { P[k * 3] = x; P[k * 3 + 1] = y; P[k * 3 + 2] = z; LOB.n = k + 1; const n = Math.max(1, Math.ceil(hyp3(vx, vy, vz) * dt / 0.5)), h = dt / n;
     for (let s = 0; s < n; s++) { vy -= g * h; const nx = x + vx * h, ny = y + vy * h, nz = z + vz * h;
       if (!inWorld(nx, nz) || solidAt((x + nx) / 2, (y + ny) / 2, (z + nz) / 2) || solidAt(nx, ny, nz) || projBarr(nx, ny, nz) || projVeh(nx, ny, nz)) {
-        if (s) { P[LOB.n * 3] = x; P[LOB.n * 3 + 1] = y; P[LOB.n * 3 + 2] = z; LOB.n++; } LOB.at[0] = x; LOB.at[1] = floorAt(x, z, y + 0.6); LOB.at[2] = z; return LOB.at; }
+        if (s) { P[LOB.n * 3] = x; P[LOB.n * 3 + 1] = y; P[LOB.n * 3 + 2] = z; LOB.n++; } LOB.at[0] = x; LOB.at[1] = floorAt(x, z, y + 0.8); LOB.at[2] = z; return LOB.at; }
+      for (let i = 0; i < M.length; i++) { const e = M[i]; if (Math.abs(e.x - nx) > 2.1 || Math.abs(e.z - nz) > 2.1 || !hitUnit(e, nx, ny, nz, vx, vz)) continue;          // 身體最長是滑倒時的 1.6 米，再加半徑
+        P[LOB.n * 3] = nx; P[LOB.n * 3 + 1] = ny; P[LOB.n * 3 + 2] = nz; LOB.n++; LOB.at[0] = nx; LOB.at[1] = floorAt(nx, nz, ny + 0.8); LOB.at[2] = nz; return LOB.at; }
       x = nx; y = ny; z = nz; } }
   return null;
 }
@@ -444,7 +446,7 @@ function aidsTick() {
   if (!u.alive || u.veh || GS.over) return;
   if (u.cata) { const p = cataAim(u.cata); if (p) { const at = cataPath(u.cata, p) || p; ring.visible = true; ring.position.set(at[0], at[1] + 0.12, at[2]); ring.scale.setScalar(CFG.W.cracker.aoe); UI.lob = true; if (SAVE.opt.arc && LOB.n) lobDots(0); } return; }          // 圓圈在算出來的落點：中途給牆、車擋住，就在擋住的地方
   const wn = u.cur, W = CFG.W[wn];
-  if (W && W.arc && (!W.cut || u.wind > 0) && u.w[wn] && (!W.mag || u.w[wn].mag > 0) && CAM.swT <= 0) { const p = lobPath(wn); if (p) { ring.visible = true; ring.position.set(p[0], p[1] + 0.12, p[2]); ring.scale.setScalar(W.zr || 0.7); UI.lob = true; } if (SAVE.opt.arc) lobDots(1); }
+  if (W && W.arc && (!W.cut || u.wind > 0) && u.w[wn] && (!W.mag || u.w[wn].mag > 0) && CAM.swT <= 0) { const p = lobPath(wn); if (p) { ring.visible = true; ring.position.set(p[0], p[1] + 0.12, p[2]); ring.scale.setScalar(W.zr || 0.7); UI.lob = true; } if (SAVE.opt.arc && !CAM.ads) lobDots(1); }          // 舉槍瞄準（催淚彈發射器按住右鍵）時只留落點圈：小圓點是由手邊畫起的，槍舉到眼前就對不上
   const s = BLD.spot; if (s && BLD.sel && !BLD.open) { const key = BLD.sel === 'rally' ? 'rally_' + u.side : BLD.sel; let g = BLD.ghost[key]; if (!g) { g = BLD.ghost[key] = barrMesh(key, true); g.castShadow = false; g.receiveShadow = false; g.matrixAutoUpdate = true; G3.scene.add(g); }
     g.material = BLD.why ? G3.mat.ghostBad : G3.mat.ghostOk; g.visible = true; g.position.set(s[0], floorAt(s[0], s[1], u.y) + 0.03, s[1]); g.rotation.y = -s[2]; }
 }

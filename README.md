@@ -1,6 +1,6 @@
 # 黎明來到 · Break Now the Dawn
 
-<p align="center"><sub>v1.0.2</sub></p>
+<p align="center"><sub>v1.0.3</sub></p>
 
 [繁體中文](#簡介) · [English](#about) · [立即遊玩 · Play online](https://jeffrey-leung8964.github.io/Break-Now-the-Dawn/)
 

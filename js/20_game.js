@@ -4,7 +4,7 @@
 /* 所有欄位一開始就列齊：之後用 Object.assign 只是改值，物件保持「快屬性」模式（中途才加欄位會被引擎轉成字典模式，每次讀寫都慢，寫小數還要配記憶體） */
 const GS = { on: false, over: false, win: null, map: undefined, id: undefined, D: undefined, mode: undefined, side: undefined, t: 0, units: [], projs: [], zones: [], pops: [], barrs: [], vehs: [],
   ko: { pol: 0, prot: 0 }, cap: 0, capRate: 0, capHold: 0, overtime: false, tLeft: 0, stats: undefined, att: 0, def: 0, otT: 0, eggs: {}, shake: 0, hostile: false, tour: null, sb: null,
-  uid: 0, F: undefined, FV: null, FW: null, vehWait: null, cpY: 0, train: undefined, route: undefined, routeD: undefined, slowT: 0, rallyJob: undefined, push: undefined, pushCd: undefined, mid: undefined, gasK: 1, fireK: 1, auto: false, noRally: undefined, aiBarr: undefined, coneFx: [], op: null, sc: null, x: null, visit: null };          // 最後兩項是 20XX 的：x＝這一局的投射物、補給箱、Boss……，visit＝勝出之後「留在現場」
+  uid: 0, F: undefined, FV: null, FW: null, vehWait: null, cpY: 0, train: undefined, route: undefined, routeD: undefined, slowT: 0, rallyJob: undefined, push: undefined, pushCd: undefined, mid: undefined, gasK: 1, fireK: 1, burnT: 0, auto: false, noRally: undefined, aiBarr: undefined, coneFx: [], op: null, sc: null, x: null, visit: null };          // 最後兩項是 20XX 的：x＝這一局的投射物、補給箱、Boss……，visit＝勝出之後「留在現場」
 let PL = null, DIFF = CFG.DIFF.normal;
 const VSIDE = { taxi: 'prot', minibus: 'prot', van: 'pol', armour: 'pol', cannon: 'pol' };
 /* 載具只有駕駛座一個位。任何人都可以開任何一部車：v.own＝是哪一隊的車（停在哪個基地、壞了向哪一隊補車），v.side＝現在算哪一方的——有人開就跟司機，沒有人開就是原來那一隊的。
@@ -121,7 +121,7 @@ function newMatch(mapId, side, role, opt) {
     if (sb && sb.goal === 'free') D.mode = 'dm'; else { D.mode = 'cap'; D.attacker = OPS[mapId].att; D.cps = tourRoute(mapId); tourAim(D, D.cps[0]); } }
   const tour = D.mode === 'cap';
   buildWorld(M); applyMood(opt.op ? OPDEF.mood0 : sb && SKY[sb.sky] || moodOf(mapId)); DIFF = CFG.DIFF[opt.diff] || CFG.DIFF.normal; fxClear(); qualityHold(3);
-  Object.assign(GS, { on: true, over: false, win: null, map: M, id: mapId, D, mode: D.mode, side, t: 0, units: [], projs: [], zones: [], pops: [], barrs: [], vehs: [], ko: { pol: 0, prot: 0 }, cap: 0, capRate: 0, capHold: tour ? tourHold(mapId, 0, sb) : 0, overtime: false, sb, tour: tour ? { i: 0, pts: { pol: 0, prot: 0 }, gate: null, hop: 0, tip: false, veh: D.veh, pre: null, late: null } : null,
+  Object.assign(GS, { on: true, over: false, win: null, map: M, id: mapId, D, mode: D.mode, side, t: 0, burnT: 0, units: [], projs: [], zones: [], pops: [], barrs: [], vehs: [], ko: { pol: 0, prot: 0 }, cap: 0, capRate: 0, capHold: tour ? tourHold(mapId, 0, sb) : 0, overtime: false, sb, tour: tour ? { i: 0, pts: { pol: 0, prot: 0 }, gate: null, hop: 0, tip: false, veh: D.veh, pre: null, late: null } : null,
     tLeft: tour ? tourTime(mapId, sb) : 0, stats: { ko: 0, hs: 0, downs: 0, capT: 0, built: 0, cleared: 0, cones: 0, veh: 0, best: 0, dmg: 0 }, att: 0, def: 0, otT: 0, eggs: {}, shake: 0, hostile: false, fr: [], mend: [], mendT: 0 });
   const sz = sb ? sb.size : { pol: 1, prot: 1 }, cnt = {};
   if (D.mode === 'train') { for (const q of D.dummies) { const u = mkUnit(ROLE[q.role].side, q.role); u.dummy = q; } mkUnit(side, role); }
@@ -480,12 +480,26 @@ function updZones(dt) {
         const h = Math.random(), col = h < 0.45 ? 0x8b8f81 : h < 0.8 ? 0xb9bdac : 0xe2e4d8;
         fx(0, z.x + Math.cos(a) * d, z.y + 0.4 + h * 2.2, z.z + Math.sin(a) * d, rnd(-0.4, 0.4), 0.12 + h * 0.6, rnd(-0.4, 0.4), rnd(2.4, 3.4), 2.4, 5.2, col, 1.82, 0, 0.45);
         if (Math.random() < 0.3) fx(0, z.x + rnd(-0.3, 0.3), z.y + 0.15, z.z + rnd(-0.3, 0.3), rnd(-1.4, 1.4), rnd(1.4, 2.6), rnd(-1.4, 1.4), rnd(0.9, 1.4), 0.45, 2.8, 0xeeefe6, 1.8, 0, 1.3); } }
+    if (z.type === 'fire') continue;          // 火的傷害全場一齊結算，見 fireTick
     z.tick += dt; if (z.tick < 0.5) continue; z.tick -= 0.5;
-    for (let u$i = 0, u$a = GS.units, u; (u = u$a[u$i]); u$i++) { if (!u.alive || Math.abs(u.y - z.y) > 2.2) continue; if (hyp(u.x - z.x, u.z - z.z) >= z.r) continue; if (z.type === 'gas') { if (GS.t - u.gasAt < 0.45) continue; u.gasAt = GS.t; }          // 幾團煙重疊：不疊加，每半秒只結算一次
-      hurt(u, z.dot * 0.5, z.own, { type: z.type, wpn: z.type === 'fire' ? 'molotov' : 'teargas' }); }
-    if (z.vdot) for (let v$i = 0, v$a = GS.vehs, v; (v = v$a[v$i]); v$i++) if (!v.dead && hyp(v.x - z.x, v.z - z.z) < z.r + 1.5 && Math.abs(v.y - z.y) < 2.5) hurtVeh(v, z.vdot * 0.5, z.own);
+    for (let u$i = 0, u$a = GS.units, u; (u = u$a[u$i]); u$i++) { if (!u.alive || Math.abs(u.y - z.y) > 2.2) continue; if (hyp(u.x - z.x, u.z - z.z) >= z.r) continue; if (GS.t - u.gasAt < 0.45) continue; u.gasAt = GS.t;          // 幾團煙重疊：不疊加，每半秒只結算一次
+      hurt(u, z.dot * 0.5, z.own, { type: 'gas', wpn: 'teargas' }); }
   }
   GS.gasK = ng > 7 ? 7 / ng : 1; GS.fireK = nf > 5 ? 5 / nf : 1;
+  GS.burnT += dt; if (GS.burnT >= 0.5) { GS.burnT -= 0.5; fireTick(); }
+}
+/* 火的持續傷害：汽油彈的火場、場景的大火、燃燒的雜物，全場每半秒一齊結算一次。每個人、每部車只算當時身處的其中一處——火力最大的那一處，一樣大就算最先燒起來的；
+   所以同一塊地上無論疊了多少處火，受的傷害都和只有一處時一樣。燒起來未夠半秒的、暫時熄了的（off）不算 */
+function fireTick() {
+  const Z = GS.zones, B = GS.barrs, bd = CFG.BARR.fire.dot * 0.5;
+  for (let u$i = 0, u$a = GS.units, u; (u = u$a[u$i]); u$i++) { if (!u.alive) continue; let f = null, d = 0, w = '';
+    for (let i = 0; i < Z.length; i++) { const z = Z[i]; if (z.type !== 'fire' || z.t < 0.5 || z.off > GS.t || z.dot * 0.5 <= d || Math.abs(u.y - z.y) > 2.2 || hyp(u.x - z.x, u.z - z.z) >= z.r) continue; f = z; d = z.dot * 0.5; w = 'molotov'; }
+    for (let i = 0; i < B.length; i++) { const b = B[i]; if (b.type !== 'fire' || b.hp <= 0 || b.t < 0.5 || bd <= d || Math.abs(u.y - b.y) >= 2 || hyp(u.x - b.x, u.z - b.z) >= b.r) continue; f = b; d = bd; w = 'fire'; }
+    if (f) hurt(u, d, f.own, { type: 'fire', wpn: w }); }
+  for (let v$i = 0, v$a = GS.vehs, v; (v = v$a[v$i]); v$i++) { if (v.dead) continue; let f = null, d = 0;
+    for (let i = 0; i < Z.length; i++) { const z = Z[i]; if (z.type !== 'fire' || z.t < 0.5 || z.off > GS.t || z.vdot * 0.5 <= d || Math.abs(v.y - z.y) >= 2.5 || hyp(v.x - z.x, v.z - z.z) >= z.r + 1.5) continue; f = z; d = z.vdot * 0.5; }
+    for (let i = 0; i < B.length; i++) { const b = B[i]; if (b.type !== 'fire' || b.hp <= 0 || b.t < 0.5 || 14 <= d || Math.abs(v.y - b.y) >= 2.5 || hyp(v.x - b.x, v.z - b.z) >= b.r + 1.6) continue; f = b; d = 14; }
+    if (f) hurtVeh(v, d, f.own); }
 }
 /* 催淚煙擋視線：由 (x0,z0) 望向 (x1,z1) 的視線若穿過一團煙的中心部分，就看不見（AI 與玩家一樣要繞開或等煙散）。7 米內貼身的不算。 */
 function gasBlocks(x0, z0, x1, z1, y) {
@@ -551,9 +565,7 @@ function updBarrs(dt) {
     const b = GS.barrs[i]; b.t += dt;
     if ((b.life && b.t > b.life) || b.hp <= 0) { rmBarr(b); continue; }
     if (b.clearBy && (!b.clearBy.alive || b.clearBy.busy <= 0)) b.clearBy = null;
-    if (b.type === 'fire') { b.em += dt * FX.rate; while (b.em > 0.04) { b.em -= 0.04; fxDebrisFire(b.x, b.y, b.z); } if (b.mesh) flamePose(b.mesh, b.t, Math.min(1, b.t / 0.5, b.life ? Math.max(0, (b.life - b.t) / 2.5) : 1));
-      b.tk = (b.tk || 0) + dt; if (b.tk > 0.5) { b.tk -= 0.5; for (let u$i = 0, u$a = GS.units, u; (u = u$a[u$i]); u$i++) if (u.alive && Math.abs(u.y - b.y) < 2 && hyp(u.x - b.x, u.z - b.z) < b.r) hurt(u, CFG.BARR.fire.dot * 0.5, b.own, { type: 'fire', wpn: 'fire' });
-        for (let v$i = 0, v$a = GS.vehs, v; (v = v$a[v$i]); v$i++) if (!v.dead && hyp(v.x - b.x, v.z - b.z) < b.r + 1.6) hurtVeh(v, 14, b.own); } }
+    if (b.type === 'fire') { b.em += dt * FX.rate; while (b.em > 0.04) { b.em -= 0.04; fxDebrisFire(b.x, b.y, b.z); } if (b.mesh) flamePose(b.mesh, b.t, Math.min(1, b.t / 0.5, b.life ? Math.max(0, (b.life - b.t) / 2.5) : 1)); }          // 燒到人和車：見 fireTick
     if (b.type === 'catapult') { b.cd -= dt; if (b.crew && (!b.crew.alive || hyp(b.crew.x - b.x, b.crew.z - b.z) > 4.6)) { b.crew.cata = null; b.crew = null; }
       /* 有人操作才會絞緊；放手後先回彈 0.7 秒，再重新拉。拉滿才可以發射。 */
       if (b.rel >= 0) { b.rel += dt; if (b.rel > CATA.snap) b.rel = -1; }
@@ -582,7 +594,7 @@ function ballistic(d, h, v, g, hi) { const v2 = v * v, disc = v2 * v2 - g * (g *
 /* own＝屬於哪一方；街上停着的車是 'civ'，雙方都可以開（20XX） */
 function addVehicle(kind, x, z, ang, own = VSIDE[kind], col) {
   const C = CFG.VEH[kind], v = { kind, x, y: floorAt(x, z, lvTop()), z, ang, spd: 0, hp: C.hp, max: C.hp, drv: null, own, side: own, col, dead: false, mesh: makeVehicleMesh(kind, false, col), thr: 0, steer: 0, pit: 0, hit: new Map(),
-    home: [x, z, ang], bump: 0, rub: 0, rubT: -9, shT: -9, climb: 0, em: 0, wr: null, crew: null, idle: 0, ride: 0, rideW: 0, rideF: null, gun: null, tur: ang, tp: 0.1, jet: false, jon: false, water: 1, dry: false, aimA: ang, aimP: 0.1, jq: null, jn: 0, jt: 0, jh: null };            // tur 之後的幾項是水炮車的炮塔和水柱（見 jetTick）
+    home: [x, z, ang], bump: 0, rub: 0, rubT: -9, shT: -9, ramT: -9, ramBy: null, ramSide: '', climb: 0, em: 0, wr: null, crew: null, idle: 0, ride: 0, rideW: 0, rideF: null, gun: null, tur: ang, tp: 0.1, jet: false, jon: false, water: 1, dry: false, aimA: ang, aimP: 0.1, jq: null, jn: 0, jt: 0, jh: null };            // tur 之後的幾項是水炮車的炮塔和水柱（見 jetTick）
   if (C.jet) { v.gun = makeJetGun(); v.mesh.add(v.gun); v.jq = []; v.jh = { x: 0, y: 0, z: 0, n: -9, t: 0, at: -9 }; } else if (C.mg) { v.gun = xMgMesh(kind); v.mesh.add(v.gun); v.jq = []; } v.tank = !!C.hard;          // 有機槍的車和坦克（20XX）
   v.mesh.position.set(x, v.y, z); v.mesh.rotation.set(0, -ang, 0, 'YXZ'); G3.scene.add(v.mesh); GS.vehs.push(v); return v;
 }
@@ -751,9 +763,9 @@ function updVehs(dt) {
         else if (sp > 5) { const k = vehRam(v, C, sp); thru = k > 0.5; hurtVeh(v, sp * 2.2 * (k ? 2 - 2 * k : 1), null); sfx('crash', v.x, v.z); if (drv && drv.isP) GS.shake = 0.5; }
         v.spd *= thru ? (heavyVeh(C) ? 0.8 : 0.55) : -0.22; v.bump = 0.4; }          // 撞爛了就衝過去，撞不爛就彈回來
       vehEase(v, C);
-      /* 撞人 */
-      if (Math.abs(v.spd) > 2.6) for (let u$i = 0, u$a = GS.units, u; (u = u$a[u$i]); u$i++) { if (!u.alive || mate(u, v.side) || u.veh || u.rope) continue; if (Math.abs(u.y - v.y) > 1.6) continue; const l = vehLocal(v, u.x, u.z), l0 = l[0], l1 = l[1]; if (Math.abs(l0) > C.len / 2 + 0.35 || Math.abs(l1) > C.wid / 2 + 0.35) continue;
-          const last = v.hit.get(u.id) || -9; if (GS.t - last < 1) continue; v.hit.set(u.id, GS.t); const d = Math.abs(v.spd) * C.mul * CFG.RAM_K; hurt(u, d, drv, { type: 'ram', wpn: v.kind }); sfx('crash', v.x, v.z, 0.8);
+      /* 撞人：算這部車現在是誰的（見 vehBy、vehSide） */
+      if (Math.abs(v.spd) > 2.6) for (let u$i = 0, u$a = GS.units, u; (u = u$a[u$i]); u$i++) { if (!u.alive || mate(u, vehSide(v)) || u.veh || u.rope) continue; if (Math.abs(u.y - v.y) > 1.6) continue; const l = vehLocal(v, u.x, u.z), l0 = l[0], l1 = l[1]; if (Math.abs(l0) > C.len / 2 + 0.35 || Math.abs(l1) > C.wid / 2 + 0.35) continue;
+          const last = v.hit.get(u.id) || -9; if (GS.t - last < 1) continue; v.hit.set(u.id, GS.t); const d = Math.abs(v.spd) * C.mul * CFG.RAM_K; hurt(u, d, vehBy(v), { type: 'ram', wpn: v.kind }); sfx('crash', v.x, v.z, 0.8);
           const side = l1 >= 0 ? 1 : -1, p = vehWorld(v, l0, side * (C.wid / 2 + 0.7)); knockAside(u, p[0], p[1]); v.spd *= 0.86; }
     }
     v.bump = Math.max(0, v.bump - dt);
@@ -966,7 +978,18 @@ function unitTick(u, dt) {
   const aim = u.spr > 0 || (u.isP ? CAM.ads > 0.3 || u.atkT < 1.2 || u.draw > 0 || u.wind > 0 : (u.ai && u.ai.see && u.ai.tgt) || u.atkT < 1.4);
   u.aimK = lerp(u.aimK, aim ? 1 : 0, Math.min(1, dt * 9)); u.guardK = lerp(u.guardK, u.guard ? 1 : 0, Math.min(1, dt * 10));
   if (!u.isP) { const wn = u.cur; if ((wn === 'bow' || wn === 'slingshot') && u.ai && u.ai.see) { const ws = u.w[wn]; u.draw = ws ? clamp(1 - ws.cd / (wn === 'bow' ? CFG.W.bow.drawT : 0.28), 0, 1) : 0; } else u.draw = 0; }
-  if (u.dummy && u.dummy.move) { const m = u.dummy.move; if (u.trip > 0) { m[5] = (m[5] || 0) + dt; return; } const k = (Math.sin((GS.t - (m[5] || 0)) * m[4] + u.id) + 1) / 2, nx = lerp(m[0], m[2], k), nz = lerp(m[1], m[3], k); u.ang = Math.atan2(nz - u.z, nx - u.x); unitPhys(u, (nx - u.x) / Math.max(dt, 1e-3), (nz - u.z) / Math.max(dt, 1e-3), dt); }
+  /* 訓練場來回走動的假人：位置跟着時間沿一條直線來回（m＝[起點 x, z, 終點 x, z, 快慢, 停了多久]）。前面半米給車或者路障擋住就掉頭，走餘下的一段；
+     連身後也擋住（車就停在他要走的位置上）就原地等，時間跟着停。被擠離了路線就走回去，不會一步跳回原位（剛出場離得遠，才直接到位） */
+  if (u.dummy && u.dummy.move) { const m = u.dummy.move; if (u.trip > 0) { m[5] = (m[5] || 0) + dt; return; }
+    const th = (GS.t - (m[5] || 0)) * m[4] + u.id, k = (Math.sin(th) + 1) / 2, nx = lerp(m[0], m[2], k), nz = lerp(m[1], m[3], k), L = hyp(m[2] - m[0], m[3] - m[1]) || 1, q = (Math.cos(th) < 0 ? -0.5 : 0.5) / L, ax = (m[2] - m[0]) * q, az = (m[3] - m[1]) * q;
+    if (walkJam(nx + ax, nz + az, u.y)) { if (walkJam(nx, nz, u.y) || walkJam(nx - ax, nz - az, u.y)) { m[5] = (m[5] || 0) + dt; unitPhys(u, 0, 0, dt); return; } m[5] = GS.t - (Math.PI - th - u.id) / m[4]; }
+    const dx = nx - u.x, dz = nz - u.z, d = hyp(dx, dz), v = d / Math.max(dt, 1e-3), w = d > 3 ? v : Math.min(v, L * m[4] * 0.75); if (d > 1e-9) u.ang = Math.atan2(dz, dx); unitPhys(u, d > 1e-9 ? dx / d * w : 0, d > 1e-9 ? dz / d * w : 0, dt); }
+}
+/* (x, z) 這一點給車身或者擋人的建造物（路障、殘骸）佔了，人站不下 */
+function walkJam(x, z, y) {
+  for (let v$i = 0, v$a = GS.vehs, v; (v = v$a[v$i]); v$i++) { if (v.dead || Math.abs(v.y - y) > 2) continue; const C = CFG.VEH[v.kind], l = vehLocal(v, x, z); if (Math.abs(l[0]) < C.len / 2 + BODY_R + 0.1 && Math.abs(l[1]) < C.wid / 2 + BODY_R + 0.1) return true; }
+  for (let b$i = 0, b$a = GS.barrs, b; (b = b$a[b$i]); b$i++) if (b.blockU && Math.abs(b.y - y) <= 2 && barrDist(b, x, z) < b.r + 0.48) return true;
+  return false;
 }
 function separate() {
   const U = GS.units;

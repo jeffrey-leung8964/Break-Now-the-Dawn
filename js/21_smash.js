@@ -26,15 +26,26 @@ function vehShove(v, C, c, s, mv) {
     for (const o of GS.vehs) { if (o === q || o === v || o.dead || Math.abs(o.y - y) > 2) continue; const l = vehLocal(o, x, z), O = CFG.VEH[o.kind]; if (Math.abs(l[0]) < O.len / 2 && Math.abs(l[1]) < O.wid / 2) return false; } }
   if (!q.type && Math.abs(v.spd) > 5) { sfx('crash', q.x, q.z); if (q.own === 'civ' || q.side !== v.side) hurtVeh(q, Math.abs(v.spd) * (heavyVeh(CFG.VEH[q.kind]) ? 4 : 5), v.drv); if (q.dead) return false; }
   q.x = nx; q.z = nz; q.y = lerp(q.y, floorAt(nx, nz, q.y + 0.5), 0.3); if (q.type) q.mesh.position.set(nx, q.y, nz); else q.rideF = null;
+  ramThru(v, q, len, wid, ang, c * sg, s * sg, 0, Math.min(Math.abs(v.spd), 4), CFG.VEH[q.kind].mul);          // 推着走最快每秒 4 米（見 updVehs）
   if (GS.t > v.shT) { v.shT = GS.t + 0.45; sfx('clank', q.x, q.z, 0.7); fxSpark((fx0 + q.x) / 2, q.y + 0.4, (fz0 + q.z) / 2, 0xffe3a6, 4); fxDust(q.x, q.y + 0.3, q.z, 0x8d8a84, 3); }
   return true;
 }
-/* 以每秒 sp 米撞上另一部車：對方也受損（自己人的不算），給撞得沿車身的方向移一下——坦克只有另一部坦克撞得動。回傳對方分擔幾成衝力：雙方一樣重是 0.5，對方較輕就多過 0.5（自己不會彈回來），沒有撞到車是 0 */
+/* 這部車現在算誰的：有司機就是司機和他的一方；沒有司機而剛被別的車撞得滑行（ramT 之前），算撞它的那一方——滑過去撞到人，是撞車的人撞的 */
+const vehBy = v => v.drv || (GS.t < v.ramT ? v.ramBy : null), vehSide = v => !v.drv && GS.t < v.ramT ? v.ramSide : v.side;
+/* 車 v 把另一部車或者一堆殘骸 q（車身長 len、闊 wid、方向 ang）撞得、推得向 (c, s) 移動：隔着 q 也撞得到人。q 向前再移 reach 米之後蓋到的人當作被車撞，算 v 的（見 vehBy、vehSide），
+   每人每秒最多一次。tv＝q 得到的速度，每秒 2.6 米以下不傷人（和直接撞人一樣），mul＝q 的撞擊倍率。夾在兩部車中間的人由 v 自己撞，不在這裡算 */
+function ramThru(v, q, len, wid, ang, c, s, reach, tv, mul) {
+  if (tv <= 2.6) return; const sd = vehSide(v), ca = Math.cos(ang), sa = Math.sin(ang);
+  for (let u$i = 0, u$a = GS.units, u; (u = u$a[u$i]); u$i++) { if (!u.alive || mate(u, sd) || u.veh || u.rope || Math.abs(u.y - q.y) > 1.6) continue; const dx = u.x - c * reach - q.x, dz = u.z - s * reach - q.z; if (Math.abs(dx * ca + dz * sa) > len / 2 + 0.35 || Math.abs(dz * ca - dx * sa) > wid / 2 + 0.35) continue;
+    if (GS.t - (v.hit.get(u.id) || -9) < 1 || (q.hit && GS.t - (q.hit.get(u.id) || -9) < 1)) continue; v.hit.set(u.id, GS.t); if (q.hit) q.hit.set(u.id, GS.t); hurt(u, tv * mul * CFG.RAM_K, vehBy(v), { type: 'ram', wpn: v.kind }); sfx('crash', q.x, q.z, 0.8); knockAside(u, u.x + c * 1.1, u.z + s * 1.1); }
+}
+/* 以每秒 sp 米撞上另一部車：對方也受損（自己人的不算），給撞得沿車身的方向移一下——坦克只有另一部坦克撞得動；撞得動的話，貼着它另一邊的人也會被撞到（ramThru），它之後滑行撞到的人算撞車的一方。
+   回傳對方分擔幾成衝力：雙方一樣重是 0.5，對方較輕就多過 0.5（自己不會彈回來），沒有撞到車是 0 */
 function vehRam(v, C, sp) {
   const sg = v.spd < 0 ? -1 : 1, c = Math.cos(v.ang) * sg, s = Math.sin(v.ang) * sg, m = C.hard ? 5 : heavyVeh(C) ? 1.8 : 1;
   for (const o of GS.vehs) { const O = CFG.VEH[o.kind]; if (o === v || o.dead || Math.abs(o.y - v.y) > 2 || hyp(o.x - v.x, o.z - v.z) > C.len + O.len) continue;
     if (![-0.9, -0.45, 0, 0.45, 0.9].some(w => { const l = vehLocal(o, v.x + c * (C.len / 2 + 0.3) - s * w * C.wid / 2, v.z + s * (C.len / 2 + 0.3) + c * w * C.wid / 2); return Math.abs(l[0]) < O.len / 2 + 0.15 && Math.abs(l[1]) < O.wid / 2 + 0.15; })) continue;
-    const n = O.hard ? 5 : heavyVeh(O) ? 1.8 : 1, k = m / (m + n), fresh = o.bump < 0.2; if (!O.hard || C.hard) o.spd += sp * (Math.cos(o.ang) * c + Math.sin(o.ang) * s) * k * 0.7; o.bump = 0.4; fxSpark(v.x + c * C.len / 2, v.y + 0.7, v.z + s * C.len / 2); if (fresh && (o.own === 'civ' || o.side !== v.side)) hurtVeh(o, sp * 8 * k, v.drv);
+    const n = O.hard ? 5 : heavyVeh(O) ? 1.8 : 1, k = m / (m + n), fresh = o.bump < 0.2; if (!O.hard || C.hard) { o.spd += sp * (Math.cos(o.ang) * c + Math.sin(o.ang) * s) * k * 0.7; o.ramBy = vehBy(v); o.ramSide = vehSide(v); o.ramT = GS.t + 1.5; if (fresh) ramThru(v, o, O.len, O.wid, o.ang, c, s, 0.6, sp * k, O.mul); } o.bump = 0.4; fxSpark(v.x + c * C.len / 2, v.y + 0.7, v.z + s * C.len / 2); if (fresh && (o.own === 'civ' || o.side !== v.side)) hurtVeh(o, sp * 8 * k, v.drv);
     return k; }
   return 0;
 }
